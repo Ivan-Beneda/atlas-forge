@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "description": "Sprite sheet packing and extraction for desktop and web",
-  "author": "Ivan Beneda",
+  "homepage": "https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge",
+  "repository": "github:Ivan-Beneda/atlas-forge",
   "type": "module",
   "engines": {
     "node": ">=24"

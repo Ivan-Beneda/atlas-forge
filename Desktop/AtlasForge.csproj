@@ -9,7 +9,8 @@
     <AssemblyName>AtlasForge</AssemblyName>
     <ApplicationIcon>AtlasForge.ico</ApplicationIcon>
     <Version>1.0.0</Version>
-    <Authors>Ivan Beneda</Authors>
+    <Authors>Atlas Forge</Authors>
+    <RepositoryUrl>https://github.com/Ivan-Beneda/atlas-forge</RepositoryUrl>
     <Description>Pack and extract sprite sheets without a server.</Description>
     <DebugType>none</DebugType>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
