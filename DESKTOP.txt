@@ -1,0 +1,32 @@
+ATLAS FORGE 1.0   /   Windows x64
+
+SK
+Rozbaľ archív a otvor AtlasForge.exe. Program je nepodpísaný.
+Na spracovanie obrázkov netreba internet. Program štartuje s 24 ukážkami.
+Clear vyprázdni pracovnú plochu bez zmeny zdrojových súborov.
+Cez + PNG pridaj vlastné obrázky. Môžeš ich aj pretiahnuť myšou.
+Každý súbor potrebuje iný názov. Maximum je 128 obrázkov a textúra 2048 × 2048.
+Padding určuje počet pixelov okolo výrezu. Extrude edges rozšíri farby
+okrajových pixelov do medzery. Power of two zaokrúhli rozmery nahor na mocniny 2.
+Save pair uloží atlas.png a atlas.json do zvoleného priečinka.
+Open atlas načíta najprv súbor JSON, potom zodpovedajúce PNG.
+Kliknutím na obrázok a Save PNG uložíš iba jeden výrez.
+Pred zatvorením okna si výsledky ulož. Pracovná plocha sa neobnovuje.
+
+EN
+Extract the archive and run AtlasForge.exe. The executable is unsigned.
+Clear the sample set, then drop your own PNGs or use + PNG. Source files are
+left alone. Use unique names, at most 128 images and a sheet up to 2048 × 2048.
+Padding reserves pixels on each side. Extrude edges copies the nearest pixel
+into the border. Power of two rounds both final dimensions up independently.
+Choose Save pair and a folder without an existing atlas.json or atlas.png.
+Open atlas asks for the JSON, then the matching PNG. Select a frame to save
+a single sprite. Save your work before closing the window.
+
+COMMAND LINE
+AtlasForge.exe --sample sample-output
+AtlasForge.exe --pack output-dir hero.png tree.png
+AtlasForge.exe --verify new-test-directory
+
+No network service or installer is required. Runtime notices are in Notices.
+https://github.com/Ivan-Beneda/atlas-forge

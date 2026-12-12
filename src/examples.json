@@ -1,0 +1,462 @@
+{
+  "palette": {
+    "k": "1b1530",
+    "h": "493860",
+    "w": "fffbdc",
+    "s": "e2b783",
+    "v": "a6e2fc",
+    "b": "3e87ea",
+    "B": "3241a6",
+    "r": "fc494d",
+    "R": "aa2544",
+    "p": "ff9892",
+    "o": "f5822a",
+    "y": "ffcb31",
+    "Y": "bd5926",
+    "l": "d3f945",
+    "g": "64c64f",
+    "G": "198269",
+    "t": "30edca",
+    "u": "9b5cea",
+    "U": "5a39a3",
+    "f": "ebb2fb",
+    "a": "9a6150",
+    "A": "653d3b",
+    "m": "8597b3",
+    "n": "535b8b"
+  },
+  "sprites": [
+    {
+      "name": "sun-heart",
+      "rows": [
+        "..kkk...kkk..",
+        ".kpppk.krprk.",
+        "kpwwprkprrrRk",
+        "kpwprrrrrrrRk",
+        "kprrrrrrrrRRk",
+        "krrrrrrrrRRRk",
+        ".krrrrrrRRRk.",
+        "..krrrrRRRk..",
+        "...krRRRRk...",
+        "....kRRRk....",
+        ".....kRk.....",
+        "......k......"
+      ]
+    },
+    {
+      "name": "mana",
+      "rows": [
+        "....kkkkk....",
+        "...ksyyYAk...",
+        "...kAaaAAk...",
+        "...kkvvvkk...",
+        "....kvvmk....",
+        "....kwvmk....",
+        "...kwvvvmk...",
+        "..kvvvvvmnk..",
+        ".kwwttttbbnk.",
+        "kwwwtttbbbbnk",
+        "kwvtttbbbbbbk",
+        "kvttttbbbbBBk",
+        "kvtttbbbbBBBk",
+        ".kbbbbbBBBBk.",
+        "..kBBBBBBBk..",
+        "...kkkkkkk..."
+      ]
+    },
+    {
+      "name": "quartz",
+      "rows": [
+        "......kkk......",
+        ".....kwvfk.....",
+        "....kwvffuk....",
+        "...kwvffuufk...",
+        "..kwvuffuUufk..",
+        ".kfvuuuuUUUufk.",
+        "kffuuuUkkkkUuuk",
+        "kfuukkUuuUUkUuk",
+        ".kUuufkfuUUkuk.",
+        "..kUuufkuUUkk..",
+        "...kUuufkUkk...",
+        "....kUuufkk....",
+        ".....kUukk.....",
+        "......kkk......"
+      ]
+    },
+    {
+      "name": "crown",
+      "rows": [
+        ".......kk.......",
+        "......kyyk......",
+        ".kk...kyok...kk.",
+        "kyyk.koyyok.kyyk",
+        "kyykkoyyyyokkoyk",
+        ".kyooyyyyyyyoyk.",
+        ".kyyyykrkyyyyok.",
+        ".koyykrprkyyyok.",
+        "..kyyykrkyyyok..",
+        "..kYoooooYYYok..",
+        "..kywwyywyyook..",
+        "..kkkkkkkkkkkk.."
+      ]
+    },
+    {
+      "name": "coin",
+      "rows": [
+        "...kkkkkk...",
+        "..kywwyyok..",
+        ".kyyooooook.",
+        "kywoyyyyYook",
+        "kywoysyoYook",
+        "kywoywyoYook",
+        "kyyoywyoYook",
+        "kyyoywyoYook",
+        "kyyoyyyyYook",
+        ".kyoooooYYk.",
+        "..kyyyYYYk..",
+        "...kkkkkk..."
+      ]
+    },
+    {
+      "name": "lantern",
+      "rows": [
+        "....kkkk....",
+        "...knmmnk...",
+        "...knkknk...",
+        "..kkyyyykk..",
+        ".kooyyyyyok.",
+        "koYYYooooYYk",
+        ".kkwwwwwkkk.",
+        ".kywwwywook.",
+        ".kyoowwyYYk.",
+        ".kyorwyroYk.",
+        ".kyorrrooYk.",
+        ".kkYYYYYYkk.",
+        "kyooyyyyyook",
+        ".kkkkkkkkkk."
+      ]
+    },
+    {
+      "name": "leaf",
+      "rows": [
+        "..........kkk",
+        ".......kkkltk",
+        ".....kklwwggk",
+        "....klwwlgggk",
+        "...klwlggGgGk",
+        "..kllggGGggGk",
+        ".kllggGGglGk.",
+        ".kgggGGggGk..",
+        ".kggGgGGGk...",
+        "..kGGGkkk....",
+        ".kGkkk.......",
+        ".kk.........."
+      ]
+    },
+    {
+      "name": "mushroom",
+      "rows": [
+        ".....kkkkkk.....",
+        "...kkprrwwrkk...",
+        "..kprrrrwwwrrk..",
+        ".kpwwrrrwwrrrRk.",
+        ".kwwwrrrrrrrRRk.",
+        "kprwwrrrrwwrRRRk",
+        "krrrrrrrwwwwRRRk",
+        "kRrrrRRRwwwRRRRk",
+        ".kkRRkkkkkkRRkk.",
+        "...kkwwwwwskk...",
+        "....kwwwwssk....",
+        "....kwwwwssk....",
+        "....kwwwwssk....",
+        "....kswwsssk....",
+        ".....kkkkkk....."
+      ]
+    },
+    {
+      "name": "coffee",
+      "rows": [
+        "...m...m....",
+        "..m...m.....",
+        "...m...m....",
+        "............",
+        "kkkkkkkkkk..",
+        "kAAAAaaaakk.",
+        "kwwwwwwwvkvk",
+        "kwpwwpwwvkvk",
+        "kwprprwwvkk.",
+        "kwprrrwwmk..",
+        ".kwwwvvmk...",
+        "..kkkkkk...."
+      ]
+    },
+    {
+      "name": "kit",
+      "rows": [
+        "....kkkkkk....",
+        "...kmkkkkmk...",
+        ".kkkkkkkkkkkk.",
+        "kpprrrrprrrrRk",
+        "kprrrrwwrrrrRk",
+        "kprrrrwwrrrrRk",
+        "krrrwwwwwwrrRk",
+        "kRrrwwwwwwrrRk",
+        "kRrrrrwwrrrrRk",
+        "kRRrrrwwrrrRRk",
+        ".kRRRRRRRRRRk.",
+        "..kkkkkkkkkk.."
+      ]
+    },
+    {
+      "name": "map",
+      "rows": [
+        "..kkkkk.........",
+        ".kwwwsskk..kkkk.",
+        ".kwGGwwsskkswwsk",
+        "kwwGlGwwswbwwssk",
+        "kwGggGwwsbwwRwwk",
+        "kwwwwwwsbwRwwssk",
+        "kswwRwwsbwwRRssk",
+        ".kwwwwsbwwwwssk.",
+        ".ksswsbwwwssssk.",
+        "..kkksbssskkkk..",
+        ".....kkkkk......"
+      ]
+    },
+    {
+      "name": "satchel",
+      "rows": [
+        "....kkkkkk....",
+        "...koyyyook...",
+        "..koYkkkYYok..",
+        "..kkkkkkkkkk..",
+        ".koyyyaaaYAAk.",
+        "kyyyaaaaaYaaAk",
+        "kyyaaaaaaYaaAk",
+        "kYyAkkkkkkAAAk",
+        "kAakkkyykkkaAk",
+        "kAaAAkyokaaaAk",
+        "kaaAAkkkkAAAak",
+        "kAaaaAAAAaaAAk",
+        "kAAAAAAAAAAAAk",
+        ".kkkkkkkkkkkk."
+      ]
+    },
+    {
+      "name": "star",
+      "rows": [
+        "......kk......",
+        ".....kyyk.....",
+        ".....kyok.....",
+        "....kyyyok....",
+        "kkkkkyyyokkkkk",
+        "kwwwwyyyyyyyok",
+        ".kwwyyyyyyyok.",
+        "..kyyyyyyook..",
+        "...kyyyyook...",
+        "..kyyyyyyyok..",
+        "..kyyykkyyok..",
+        "..kyyk..kyok..",
+        "..kkk....kkk.."
+      ]
+    },
+    {
+      "name": "ice",
+      "rows": [
+        "....k.....",
+        "...kvk....",
+        "...kwvk...",
+        "..kwvvk...",
+        "..kwtvbk..",
+        ".kwwtvbk..",
+        ".kwvttbbk.",
+        "kwvvttbbbk",
+        "kwwvtbbbBk",
+        "kvttttbbBk",
+        ".ktttbbBk.",
+        "..kbbbBk..",
+        "...kkkk..."
+      ]
+    },
+    {
+      "name": "carrot",
+      "rows": [
+        "........kk..kk",
+        ".......klgkkgk",
+        "........kgkglk",
+        "......kkkGggk.",
+        ".....koyykGk..",
+        "....kyyyook...",
+        "...kyyooYYk...",
+        "..kyoYooYk....",
+        "..kyoYYkk.....",
+        ".kyoYYk.......",
+        ".koykk........",
+        "koYk..........",
+        "kkk..........."
+      ]
+    },
+    {
+      "name": "parcel",
+      "rows": [
+        ".....kkkk.....",
+        "...kkyywwkk...",
+        ".kkyooyyowwkk.",
+        "kyyoowwwooyyok",
+        "kyyywyywyyyYok",
+        "koyyoyyyyyYYAk",
+        "koyyowwwwYYAAk",
+        "koyyokwwkYYAAk",
+        "koyyoksskYYAAk",
+        ".koyoyyyyYAAk.",
+        "..kkoyyyyAkk..",
+        "....kkAAkk....",
+        "......kk......"
+      ]
+    },
+    {
+      "name": "shell",
+      "rows": [
+        "......kkkk.....",
+        "....kkffwfkk...",
+        "...kpffffffpk..",
+        "..kpuffwffpprk.",
+        ".kpprufwfpprRk.",
+        "kfppprfffprrrRk",
+        "kfupprufprrRrRk",
+        ".krupruprRrrRk.",
+        "..kRururRrRRk..",
+        "...kkrrrrkkk...",
+        "....kwoook.....",
+        ".....kkkk......"
+      ]
+    },
+    {
+      "name": "brew",
+      "rows": [
+        "....kkkkk....",
+        "...ksyyYAk...",
+        "...kAaaAAk...",
+        "...kkvvvkk...",
+        "....kvvmk....",
+        "....kwvmk....",
+        "...kwvvvmk...",
+        "..kvvvvvmnk..",
+        ".kwwllllggnk.",
+        "kwwwlllgGggnk",
+        "kwvlllgGggggk",
+        "kvllllggggGGk",
+        "kvlllggggGGGk",
+        ".kgggggGGGGk.",
+        "..kGGGGGGGk..",
+        "...kkkkkkk..."
+      ]
+    },
+    {
+      "name": "seed",
+      "rows": [
+        ".......kk...",
+        "......klgkk.",
+        "......kllgGk",
+        "..kk..kgGGkk",
+        ".kllgkkGkk..",
+        "klggGkGk....",
+        ".kkGGkGk....",
+        "...kkkGk....",
+        "...ksoyyk...",
+        "..ksyaaaAk..",
+        "..kyaaaAAk..",
+        "...kAAakk...",
+        "....kkk....."
+      ]
+    },
+    {
+      "name": "book",
+      "rows": [
+        "..kkkkkkkkkkk..",
+        ".kuuuuuuUuUUk..",
+        "kfuuuuufuuUUUk.",
+        "kfuuwyywyuUUUk.",
+        "kfuuwyywyuUUUk.",
+        "kfuuyyyoyuUUUk.",
+        "kfuuuuuuuuUUUk.",
+        "kfuuuuuuuuUUUk.",
+        "kuUuuuuuuUUUUk.",
+        "kUkkkkkkkkkkUk.",
+        "kkwwwwwwwwwskk.",
+        ".ksssssssrssk..",
+        "..kkkkkkkrkkk..",
+        ".........r....."
+      ]
+    },
+    {
+      "name": "feather",
+      "rows": [
+        "..........kkk",
+        "........kkvwk",
+        "......kkwvvmk",
+        ".....kwvvvmnk",
+        "....kwvwvmnk.",
+        "...kwvwwmnk..",
+        "..kwvvvmnk...",
+        "..kvvwmnnk...",
+        ".kwvvmnkk....",
+        ".kvvmkk......",
+        ".kmnk........",
+        "kmkk.........",
+        "kk..........."
+      ]
+    },
+    {
+      "name": "mint",
+      "rows": [
+        "....kkkkk....",
+        "..kktttttkk..",
+        ".ktwwtttttgk.",
+        ".ktwttGGttgk.",
+        "kttttGttGttGk",
+        "ktttGttttgtGk",
+        "ktttGGttgttGk",
+        ".kttttggttGk.",
+        ".kttttttggGk.",
+        "..kkggggGkk..",
+        "....kkkkk...."
+      ]
+    },
+    {
+      "name": "ember",
+      "rows": [
+        "......k......",
+        ".....kyk.....",
+        "....kyyk.....",
+        "....kyook....",
+        "..kkyyook.k..",
+        ".kyyyooorkyk.",
+        ".kyyyorrryok.",
+        "kyyywwyorrrok",
+        "koywwwwyorrrk",
+        "koywwwyyorrRk",
+        ".koywyyyrrRk.",
+        "..koyyyrrRk..",
+        "...kkkkkkk..."
+      ]
+    },
+    {
+      "name": "emberberry",
+      "rows": [
+        "........kkk..",
+        ".......klgGk.",
+        "...kkkkggkkk.",
+        "..kgggkGk....",
+        "...kkGGGkkk..",
+        "..kkrrkrpprk.",
+        ".kprrrkrpwrRk",
+        "kpwprrRkrrrRk",
+        "kprrrrRkrrRk.",
+        "krrrrRRkRRk..",
+        ".krrRRk.kk...",
+        "..kkkk......."
+      ]
+    }
+  ]
+}

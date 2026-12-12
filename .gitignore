@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-win/
+new-test-directory/
+*.log
+.env
+.env.*
+.vs/
+.vscode/
+.DS_Store
+bin/
+obj/
+*.user
+coverage/
+screens/
+notes.local.md
