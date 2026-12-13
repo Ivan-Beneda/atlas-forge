@@ -16,6 +16,8 @@ internal static class Program
             try
             {
                 if (args is ["--verify", var output]) Verify.Run(output);
+                else if (args is ["--godot", var json, var png, var target])
+                    GodotArchive.ConvertPair(json, png, target);
                 else if (args is ["--sample", var destination])
                 {
                     List<Sprite> items = Packing.Samples();
@@ -145,6 +147,7 @@ internal sealed class Editor : Form
     private readonly Label info = new() { AutoSize = true, ForeColor = Lime, Padding = new(0, 7, 0, 0) };
     private readonly Label file = new() { AutoSize = false, Dock = DockStyle.Fill, AutoEllipsis = true, ForeColor = Color.LightGray, TextAlign = ContentAlignment.MiddleLeft };
     private readonly AtlasView view = new();
+    private readonly Button engineExport;
     private List<Sprite> items = [];
     private bool syncing, lastPower = true;
     private Sprite? Current => names.SelectedItem as Sprite;
@@ -174,10 +177,12 @@ internal sealed class Editor : Form
         root.Controls.Add(title, 0, 0);
         var tools = Row();
         root.Controls.Add(tools, 1, 0);
+        engineExport = Btn("Godot ZIP", ExportGodot);
+        engineExport.AccessibleDescription = "Save PNG, metadata and a Godot 4 AtlasTexture for each frame.";
         tools.Controls.AddRange([
             Btn("Samples", () => LoadNew(Packing.Samples())),
             Btn("Clear", () => LoadNew([])),
-            Btn("+ PNG", PickFiles), Btn("Open atlas", OpenSheet), Btn("Save pair", Save, true)
+            Btn("+ PNG", PickFiles), Btn("Open atlas", OpenSheet), engineExport, Btn("Save pair", Save, true)
         ]);
         names.DrawItem += DrawItem;
         names.SelectedIndexChanged += (_, _) => Selection();
@@ -285,6 +290,7 @@ internal sealed class Editor : Form
         view.Image?.Dispose();
         view.Image = image;
         view.LayoutData = layout;
+        engineExport.Enabled = layout != null;
         names.BeginUpdate();
         names.Items.Clear();
         names.Items.AddRange(items.ToArray());
@@ -336,6 +342,22 @@ internal sealed class Editor : Form
         if (Current is not Sprite sprite) return;
         using var dlg = new SaveFileDialog { Filter = "PNG|*.png", FileName = "sprite.png", OverwritePrompt = true };
         if (dlg.ShowDialog(this) == DialogResult.OK) sprite.Image.Save(dlg.FileName, ImageFormat.Png);
+    }
+
+    private void ExportGodot()
+    {
+        if (view.Image == null || view.LayoutData == null) return;
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Export Godot 4 textures to a new ZIP",
+            Filter = "Godot 4 assets|*.zip", FileName = "atlas-godot.zip", DefaultExt = "zip",
+            AddExtension = true, OverwritePrompt = false
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        if (File.Exists(dialog.FileName))
+            throw new IOException("That ZIP already exists. Choose a new name to keep both versions.");
+        GodotArchive.Save(dialog.FileName, view.LayoutData, view.Image);
+        file.Text = $"Saved {items.Count} textures. Extract the ZIP into a new folder in your Godot project.";
     }
 
     private void Save()

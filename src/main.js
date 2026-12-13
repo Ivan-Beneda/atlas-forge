@@ -1,5 +1,7 @@
-import { $, t, download, capture, toast, ready } from './ui.js';
+import { rgba8, encodeRgba, paint, crop } from './rgba.ts';
+import { $, t, download, toast, ready } from './ui.js';
 import { pack, pngSize, validate, readSheet, COUNT, LIMIT } from './pack.ts';
+import { godotZip } from './godot.ts';
 import sample from './examples.json';
 import './style.css';
 
@@ -33,7 +35,8 @@ $('#app').innerHTML = `
 </section>
 </div>
 <footer class="row"><p>${t('Obrázky ostávajú v tomto zariadení. Na otvorenie atlasu vyber naraz jeho PNG aj JSON.', 'Images stay on your device. To reopen an atlas, select its PNG and JSON files together.')}</p>
-<button id="json">${t('Súradnice', 'Frames')} .json ↓</button><button id="export" class="primary">${t('Textúra', 'Sheet')} .png ↓</button></footer>
+<div class="exports"><button id="json">${t('Súradnice', 'Frames')} .json ↓</button><button id="export" class="primary">${t('Textúra', 'Sheet')} .png ↓</button>
+<button id="godot" title="${t('Vytvoriť výrezy pre Godot 4', 'Build AtlasTexture resources for Godot 4')}">Godot 4 · ZIP ↓</button></div></footer>
 `;
 const canvas = (w, h) => {
   const c = document.createElement('canvas');
@@ -41,20 +44,26 @@ const canvas = (w, h) => {
   c.height = h;
   return c;
 };
-const draw = (c, ctx, x, y, g) => {
-  const w = c.width,
-    h = c.height;
-  ctx.drawImage(c, x, y);
-  if (!g) return;
-  for (const i of [0, 1]) {
-    const X = i ? x + w : x - g,
-      Y = i ? y + h : y - g;
-    ctx.drawImage(c, i * (w - 1), 0, 1, h, X, y, g, h);
-    ctx.drawImage(c, 0, i * (h - 1), w, 1, x, Y, w, g);
-    for (const j of [0, 1])
-      ctx.drawImage(c, i * (w - 1), j * (h - 1), 1, 1, X, j ? y + h : y - g, g, g);
+function previewBytes(c) {
+  return new Uint8Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer);
+}
+function display(c, data) {
+  const values = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
+  c.getContext('2d').putImageData(new ImageData(values, c.width, c.height), 0, 0);
+}
+async function encode(c, data) {
+  if (typeof CompressionStream !== 'undefined') return encodeRgba(c.width, c.height, data);
+  const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+  if (!blob) throw Error('png');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+async function saveImage(c, data, name) {
+  try {
+    download(name, await encode(c, data), 'image/png');
+  } catch {
+    toast(t('Obrázok sa nepodarilo uložiť.', 'Unable to save the image.'));
   }
-};
+}
 function examples() {
   return sample.sprites.map(({ name, rows }) => {
     const c = canvas(rows[0].length, rows.length),
@@ -67,14 +76,16 @@ function examples() {
         }
       })
     );
-    return { name, w: c.width, h: c.height, c };
+    return { name, w: c.width, h: c.height, c, data: previewBytes(c) };
   });
 }
 let images = [],
   sheet = null,
+  atlasPixels = null,
   selected = '',
   zoom = 0,
-  reading = false;
+  reading = false,
+  exporting = false;
 const preview = $('#preview'),
   out = $('#sheet'),
   board = $('#board'),
@@ -118,6 +129,7 @@ function render(next, exact) {
   $('#extend').disabled = !gap;
   $('#json').disabled = $('#export').disabled = !sheet;
   $('#clear').disabled = !sheet;
+  $('#godot').disabled = exporting || !sheet;
   $('#empty').hidden = !!sheet;
   board.hidden = !sheet;
   $('#size').textContent = sheet ? sheet.w + ' × ' + sheet.h : '—';
@@ -129,13 +141,13 @@ function render(next, exact) {
   $('#list').replaceChildren();
   $('#regions').replaceChildren();
   if (!sheet) {
+    atlasPixels = null;
     select('');
     return;
   }
   out.width = sheet.w;
   out.height = sheet.h;
-  const ctx = out.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
+  atlasPixels = new Uint8Array(sheet.w * sheet.h * 4);
   for (const s of next) {
     const btn = document.createElement('button'),
       small = canvas(s.w, s.h);
@@ -150,7 +162,7 @@ function render(next, exact) {
   }
   for (const f of sheet.frames) {
     const s = images.find((v) => v.name === f.name);
-    draw(s.c, ctx, f.x, f.y, sheet.extrude ? sheet.gap : 0);
+    paint(atlasPixels, sheet.w, f, s.data, sheet.extrude ? sheet.gap : 0);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.frame = f.name;
@@ -165,6 +177,7 @@ function render(next, exact) {
     btn.onclick = () => select(f.name, true);
     $('#regions').append(btn);
   }
+  display(out, atlasPixels);
   bounds();
   fit();
   select(images.some((x) => x.name === selected) ? selected : images[0].name);
@@ -214,10 +227,43 @@ for (const [id, k] of [
       fit();
     }
   };
-$('#export').onclick = () => capture(out, 'atlas.png');
+$('#godot').onclick = async () => {
+  if (!sheet || exporting) return;
+  const snapshot = sheet;
+  const button = $('#godot');
+  exporting = button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  try {
+    // Capture pixels alongside the current layout before the next editor action.
+    const zip = await godotZip(snapshot, await encode(out, atlasPixels));
+    download('atlas-godot.zip', zip, 'application/zip');
+    toast(
+      t(
+        'Rozbaľ ZIP do nového priečinka v projekte Godot 4.',
+        'Extract the ZIP into a new folder in your Godot 4 project.'
+      )
+    );
+  } catch {
+    toast(
+      t(
+        'ZIP sa nepodarilo vytvoriť. Skontroluj názvy obrázkov a bezpečné pripojenie.',
+        'Cannot create ZIP. Check sprite names and use HTTPS or localhost.'
+      )
+    );
+  } finally {
+    exporting = false;
+    button.disabled = !sheet;
+    button.removeAttribute('aria-busy');
+  }
+};
+$('#export').onclick = () => saveImage(out, atlasPixels, 'atlas.png');
 $('#json').onclick = () =>
   download('atlas.json', JSON.stringify(sheet, null, 2), 'application/json');
-$('#one').onclick = () => capture(preview, selected.replace(/[^\p{L}\p{N}_.-]+/gu, '-') + '.png');
+$('#one').onclick = () => {
+  const sprite = images.find((item) => item.name === selected);
+  if (sprite)
+    saveImage(sprite.c, sprite.data, selected.replace(/[^\p{L}\p{N}_.-]+/gu, '-') + '.png');
+};
 $('#remove').onclick = () => {
   try {
     render(images.filter((i) => i.name !== selected));
@@ -238,8 +284,10 @@ async function pixels(file) {
   try {
     if (bitmap.width !== w || bitmap.height !== h) throw Error('png');
     const c = canvas(w, h);
-    c.getContext('2d').drawImage(bitmap, 0, 0);
-    return { name: file.name.replace(/\.png$/i, ''), w, h, c };
+    const data = await rgba8(new Uint8Array(await file.arrayBuffer()));
+    if (data) display(c, data);
+    else c.getContext('2d').drawImage(bitmap, 0, 0);
+    return { name: file.name.replace(/\.png$/i, ''), w, h, c, data: data || previewBytes(c) };
   } finally {
     bitmap.close();
   }
@@ -255,8 +303,9 @@ async function open(files, pair = false) {
         meta = readSheet(JSON.parse(await json.text()), source.w, source.h);
       const restored = meta.frames.map((f) => {
         const c = canvas(f.w, f.h);
-        c.getContext('2d').drawImage(source.c, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
-        return { name: f.name, w: f.w, h: f.h, c };
+        const data = crop(source.data, source.w, f);
+        display(c, data);
+        return { name: f.name, w: f.w, h: f.h, c, data };
       });
       $('#gap').value = meta.gap;
       $('#extend').checked = meta.extrude;

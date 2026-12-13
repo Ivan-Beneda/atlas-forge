@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Drawing.Imaging;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace AtlasForge;
@@ -25,7 +26,8 @@ internal static class Packing
     internal const string Format = "atlas-forge/1";
     internal static readonly JsonSerializerOptions Json = new()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true,
+        RespectRequiredConstructorParameters = true
     };
 
     internal static List<Sprite> Samples()
@@ -62,6 +64,11 @@ internal static class Packing
         file.Position = 0;
         using var decoded = Image.FromStream(file, false, true);
         Require(decoded.Width == w && decoded.Height == h, "Unexpected dimensions.");
+        // Keep straight alpha from ordinary RGBA PNGs. Drawing onto a surface
+        // would round partially transparent colours and discard RGB at alpha 0.
+        if (decoded is Bitmap rgba && rgba.PixelFormat == PixelFormat.Format32bppArgb)
+            return new Sprite(Path.GetFileNameWithoutExtension(path),
+                rgba.Clone(new Rectangle(0, 0, w, h), PixelFormat.Format32bppArgb));
         var copy = new Bitmap(w, h, PixelFormat.Format32bppArgb);
         using var g = Graphics.FromImage(copy);
         g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
@@ -177,11 +184,20 @@ internal static class Packing
         }
     }
 
-    internal static (List<Sprite> Sprites, Sheet Layout) Extract(string png, string metadata)
+    internal static Sheet ReadLayout(string metadata)
     {
         Require(new FileInfo(metadata).Length is > 0 and <= 131072, "Expected JSON up to 128 KiB.");
-        var sheet = JsonSerializer.Deserialize<Sheet>(File.ReadAllText(metadata), Json)
-            ?? throw new InvalidDataException("Missing sheet.");
+        try
+        {
+            return JsonSerializer.Deserialize<Sheet>(File.ReadAllText(metadata), Json)
+                ?? throw new InvalidDataException("Missing sheet.");
+        }
+        catch (JsonException ex) { throw new InvalidDataException("Incomplete atlas metadata.", ex); }
+    }
+
+    internal static (List<Sprite> Sprites, Sheet Layout) Extract(string png, string metadata)
+    {
+        var sheet = ReadLayout(metadata);
         using var source = LoadPng(png);
         ValidateSheet(sheet, source.Image);
         return (sheet.Frames.Select(f => new Sprite(f.Name,
@@ -190,23 +206,45 @@ internal static class Packing
 
     internal static Bitmap Paint(List<Sprite> sources, Sheet sheet)
     {
+        CheckSize(sheet.W, sheet.H);
         var image = new Bitmap(sheet.W, sheet.H, PixelFormat.Format32bppArgb);
-        using var g = Graphics.FromImage(image);
-        g.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
-        foreach (var f in sheet.Frames)
+        try
         {
-            Bitmap src = sources.First(s => s.Name == f.Name).Image;
-            g.DrawImageUnscaled(src, f.X, f.Y);
-            if (!sheet.Extrude) continue;
-            int p = sheet.Gap;
-            // Expand one source pixel into each border pixel, including corners.
-            for (int j = -p; j < f.H + p; j++)
-                for (int i = -p; i < f.W + p; i++)
+            // Check every padded rectangle before copying native scanlines.
+            ValidateSheet(sheet, image);
+            var dest = image.LockBits(new Rectangle(0, 0, sheet.W, sheet.H), ImageLockMode.WriteOnly,
+                PixelFormat.Format32bppArgb);
+            try
+            {
+                int gap = sheet.Extrude ? sheet.Gap : 0;
+                foreach (var f in sheet.Frames)
                 {
-                    if (i == 0 && j >= 0 && j < f.H) i = f.W;
-                    if (i >= f.W + p) break;
-                    image.SetPixel(f.X + i, f.Y + j, src.GetPixel(Math.Clamp(i, 0, f.W - 1), Math.Clamp(j, 0, f.H - 1)));
+                    Bitmap src = sources.First(s => s.Name == f.Name).Image;
+                    Require(src.Width == f.W && src.Height == f.H, "Sprite dimensions do not match the layout.");
+                    var pixels = src.LockBits(new Rectangle(0, 0, f.W, f.H),
+                        ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+                    try
+                    {
+                        var row = new int[f.W + 2 * gap];
+                        for (int j = -gap; j < f.H + gap; j++)
+                        {
+                            int y = Math.Clamp(j, 0, f.H - 1);
+                            Marshal.Copy(pixels.Scan0 + y * pixels.Stride, row, gap, f.W);
+                            row.AsSpan(0, gap).Fill(row[gap]);
+                            row.AsSpan(gap + f.W).Fill(row[gap + f.W - 1]);
+                            int offset = (f.Y + j) * dest.Stride + (f.X - gap) * 4;
+                            Marshal.Copy(row, 0, dest.Scan0 + offset, row.Length);
+                        }
+                    }
+                    finally { src.UnlockBits(pixels); }
                 }
+            }
+            finally { image.UnlockBits(dest); }
+        }
+        catch
+        {
+            image.Dispose();
+            throw;
         }
         return image;
     }

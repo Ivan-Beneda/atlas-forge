@@ -1,4 +1,4 @@
-ATLAS FORGE 1.0   /   Windows x64
+ATLAS FORGE 1.1   /   Windows x64
 
 SK
 Rozbaľ archív a otvor AtlasForge.exe. Program je nepodpísaný.
@@ -11,6 +11,9 @@ okrajových pixelov do medzery. Power of two zaokrúhli rozmery nahor na mocniny
 Save pair uloží atlas.png a atlas.json do zvoleného priečinka.
 Open atlas načíta najprv súbor JSON, potom zodpovedajúce PNG.
 Kliknutím na obrázok a Save PNG uložíš iba jeden výrez.
+Godot ZIP pridá ku dvojici PNG a JSON jeden súbor .tres pre každý výrez.
+Vyber nový názov ZIP-u. Rozbaľ ho do nového priečinka projektu v Godote 4.
+Po importe presuň súbor .tres do poľa Texture na uzle Sprite2D.
 Pred zatvorením okna si výsledky ulož. Pracovná plocha sa neobnovuje.
 
 EN
@@ -21,12 +24,17 @@ Padding reserves pixels on each side. Extrude edges copies the nearest pixel
 into the border. Power of two rounds both final dimensions up independently.
 Choose Save pair and a folder without an existing atlas.json or atlas.png.
 Open atlas asks for the JSON, then the matching PNG. Select a frame to save
-a single sprite. Save your work before closing the window.
+a single sprite. Godot ZIP saves the pair and an AtlasTexture per sprite.
+Use a new ZIP filename. Extract the archive into a new folder under your
+Godot 4 project. After import, drag a .tres into a Sprite2D Texture field.
+Save your work before closing the window.
 
 COMMAND LINE
 AtlasForge.exe --sample sample-output
 AtlasForge.exe --pack output-dir hero.png tree.png
+AtlasForge.exe --godot atlas.json atlas.png atlas-godot.zip
 AtlasForge.exe --verify new-test-directory
 
 No network service or installer is required. Runtime notices are in Notices.
 https://github.com/Ivan-Beneda/atlas-forge
+https://github.com/Ivan-Beneda/atlas-forge/blob/main/docs/godot.md

@@ -11,6 +11,7 @@ Pack transparent sprites, inspect the frame rectangles and recover individual PN
 1. Use the 24 miniature pixel drawings, or clear the sample set and drop your own PNG files.
 2. Select a sprite in the source list or click its frame. Adjust padding and toggle texture extrusion. Switch off power-of-two sizing to trade predictable dimensions for a closer fit.
 3. Save both **atlas.png** and **atlas.json**. In the web version choose both files together with **Open atlas**. In Windows select the JSON followed by its PNG. A selected sprite can be extracted individually.
+4. Choose **Godot 4 · ZIP** in the browser or **Godot ZIP** on Windows. Extract the ZIP into a new folder inside a Godot 4 project, then drag a texture into a Sprite2D. See [the English and Slovak guide, CLI and verification results](docs/godot.md).
 
 ## How it works
 
@@ -43,12 +44,14 @@ dotnet publish Desktop/AtlasForge.csproj -c Release -r win-x64 --self-contained 
 Get-Content new-test-directory/result.txt
 ```
 
-The optional CLI accepts `--sample directory` and `--pack directory hero.png rock.png`. It uses one pixel of padding and power-of-two dimensions. Choose a new output directory. Status 0 means success, 1 means the operation failed and 2 means the arguments were invalid.
+To convert an existing pair without changing its layout, run `AtlasForge.exe --godot atlas.json atlas.png atlas-godot.zip`. Choose a new ZIP filename. A previous export will be left intact.
+
+The packing CLI accepts `--sample directory` and `--pack directory hero.png rock.png`. It uses one pixel of padding and power-of-two dimensions. Choose a new output directory. Status 0 means success, 1 means the operation failed and 2 means the arguments were invalid.
 
 ![Native C# editor](docs/windows.webp)
 
 ## Scope
 
-Up to 128 distinct PNG names, 18 MiB per file, 2048 px per axis and 2048² combined source pixels. The packer is a heuristic and can reject a set that would fit with a different arrangement. Browser and Windows decoders may round colour channels in translucent or colour-managed images. The editor keeps its working set in memory. Save a pair before leaving.
+Up to 128 distinct PNG names, 18 MiB per file, 2048 px per axis and 2048² combined source pixels. The packer is a heuristic and can reject a set that would fit with a different arrangement. For exact colour interchange, use non-interlaced RGBA8 PNGs without an embedded ICC profile or animation. See the [PNG and engine limits](docs/godot.md#repeatable-paths-and-pixels). The editor keeps its working set in memory. Save a pair before leaving.
 
 Part of Ivan Beneda’s December 2026 portfolio, developed with AI assistance.
