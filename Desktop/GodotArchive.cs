@@ -29,7 +29,7 @@ internal static class GodotArchive
             $"region = {box}\nfilter_clip = true\n";
     }
 
-    internal static byte[] Build(Sheet layout, Bitmap bitmap)
+    internal static byte[] Build(Sheet layout, Bitmap bitmap, Motion? motion = null)
     {
         Packing.ValidateSheet(layout, bitmap);
         using var buffer = new MemoryStream();
@@ -49,15 +49,16 @@ internal static class GodotArchive
             Add("atlas.json", JsonSerializer.SerializeToUtf8Bytes(layout, Packing.Json));
             foreach (var frame in layout.Frames)
                 Add(FileName(frame.Name), Encoding.UTF8.GetBytes(Resource(frame)));
+            if (motion != null) Add("motion.tres", Encoding.UTF8.GetBytes(motion.Resource(layout)));
         }
         return buffer.ToArray();
     }
 
-    internal static void Save(string path, Sheet layout, Bitmap bitmap)
+    internal static void Save(string path, Sheet layout, Bitmap bitmap, Motion? motion = null)
     {
         Packing.Require(string.Equals(Path.GetExtension(path), ".zip", StringComparison.OrdinalIgnoreCase),
             "Use a new ZIP filename.");
-        var bytes = Build(layout, bitmap);
+        var bytes = Build(layout, bitmap, motion);
         using var dest = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         dest.Write(bytes);
     }

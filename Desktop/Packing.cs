@@ -30,9 +30,9 @@ internal static class Packing
         RespectRequiredConstructorParameters = true
     };
 
-    internal static List<Sprite> Samples()
+    internal static List<Sprite> Samples(string resource = "samples")
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("samples")!;
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource)!;
         var art = JsonSerializer.Deserialize<Artwork>(stream, Json)!;
         var colors = art.Palette.ToDictionary(x => x.Key[0], x => ColorTranslator.FromHtml("#" + x.Value));
         return art.Sprites.Select(s =>

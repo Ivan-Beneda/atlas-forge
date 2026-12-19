@@ -12,12 +12,12 @@ export function crc32(bytes: Uint8Array) {
 type Entry = { name: string; bytes: Uint8Array };
 
 export function zipFiles(files: Entry[]) {
-  if (files.length < 1 || files.length > 130) throw Error('count');
+  if (files.length < 1 || files.length > 131) throw Error('count');
   const names = new Set<string>();
   let total = 22;
   for (const { name, bytes } of files) {
     if (
-      !/^(atlas\.png|atlas\.json|af-[a-z0-9-]{1,28}-[0-9a-f]{16}\.tres)$/.test(name) ||
+      !/^(atlas\.png|atlas\.json|motion\.tres|af-[a-z0-9-]{1,28}-[0-9a-f]{16}\.tres)$/.test(name) ||
       names.has(name)
     )
       throw Error('name');

@@ -1,4 +1,4 @@
-ATLAS FORGE 1.1   /   Windows x64
+ATLAS FORGE 1.2   /   Windows x64
 
 SK
 Rozbaľ archív a otvor AtlasForge.exe. Program je nepodpísaný.
@@ -14,6 +14,12 @@ Kliknutím na obrázok a Save PNG uložíš iba jeden výrez.
 Godot ZIP pridá ku dvojici PNG a JSON jeden súbor .tres pre každý výrez.
 Vyber nový názov ZIP-u. Rozbaľ ho do nového priečinka projektu v Godote 4.
 Po importe presuň súbor .tres do poľa Texture na uzle Sprite2D.
+Animation otvorí samostatnú strižňu. Vyber jeden pás alebo pravidelnú mriežku PNG.
+Nastav stĺpce, riadky a rýchlosť od 1 do 30 snímok za sekundu.
+Ping-pong prehrá aj cestu späť. Krajná snímka sa neopakuje.
+Godot SpriteFrames vytvorí ZIP. Celý ho rozbaľ do priečinka projektu.
+Na uzle AnimatedSprite2D nastav ako Sprite Frames súbor motion.tres.
+Vyber animáciu default. Pri pixelovej grafike použi filter Nearest.
 Pred zatvorením okna si výsledky ulož. Pracovná plocha sa neobnovuje.
 
 EN
@@ -27,12 +33,19 @@ Open atlas asks for the JSON, then the matching PNG. Select a frame to save
 a single sprite. Godot ZIP saves the pair and an AtlasTexture per sprite.
 Use a new ZIP filename. Extract the archive into a new folder under your
 Godot 4 project. After import, drag a .tres into a Sprite2D Texture field.
+Choose Animation for a separate clip editor. Use one PNG strip or grid.
+Set columns, rows and speed (1 to 30 FPS). Ping-pong plays the return
+journey while showing each endpoint once. Click Godot SpriteFrames.
+Extract the entire ZIP into the project. Set Sprite Frames to motion.tres
+on an AnimatedSprite2D. Play default. Try Nearest for enlarging pixel art.
 Save your work before closing the window.
 
 COMMAND LINE
 AtlasForge.exe --sample sample-output
 AtlasForge.exe --pack output-dir hero.png tree.png
 AtlasForge.exe --godot atlas.json atlas.png atlas-godot.zip
+AtlasForge.exe --animation strip.png 8 1 6 forward walk.zip
+AtlasForge.exe --animation grid.png 4 2 12 pingpong swing.zip
 AtlasForge.exe --verify new-test-directory
 
 No network service or installer is required. Runtime notices are in Notices.

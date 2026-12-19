@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { godotZip, resourceName } from '../src/godot.ts';
 import { zipFiles } from '../src/zip.ts';
 import { pack } from '../src/pack.ts';
+import { gridSheet, cycle, spriteFrames } from '../src/motion.ts';
 import { crop, encodeRgba, paint, rgba8 } from '../src/rgba.ts';
 
 // The file reader below only checks the subset emitted by the writer.
@@ -107,7 +108,7 @@ test('restricted ZIP accepts all 128 sprites and rejects duplicate or unsafe ent
   }));
   items.unshift(
     { name: 'atlas.png', bytes: pixel },
-    { name: 'atlas.json', bytes: Buffer.from('{}') }
+    { name: 'atlas.json', bytes: Buffer.from('{}') },
   );
   assert.equal(inspect(zipFiles(items)).size, 130);
   assert.throws(() => zipFiles([...items, items[0]]));
@@ -131,7 +132,7 @@ test('all PNG filters, split data chunks and all 256 alpha values', async () => 
   const w = 256,
     h = 5;
   const bytes = Uint8Array.from({ length: w * h * 4 }, (_, i) =>
-    i % 4 === 3 ? (i >>> 2) % 256 : (i * 37 + Math.floor(i / 11) * 51 + 73) % 256
+    i % 4 === 3 ? (i >>> 2) % 256 : (i * 37 + Math.floor(i / 11) * 51 + 73) % 256,
   );
   const rows = Buffer.alloc(h * (1 + w * 4));
   for (let y = 0; y < h; y++) {
@@ -174,4 +175,55 @@ test('packed pixels, corners and extraction preserve RGB at zero alpha', () => {
       assert.deepEqual(dst.subarray(j, j + 4), p.subarray(i, i + 4));
     }
   assert.deepEqual(crop(dst, 8, f), p);
+});
+test('row-major strips and reversible cycles keep both endpoints single', () => {
+  const grid = gridSheet(144, 64, 4, 2);
+  assert.deepEqual(grid.frames[6], { name: 'frame-007', x: 72, y: 32, w: 36, h: 32 });
+  for (let count = 2; count <= 128; count++) {
+    const strip = gridSheet(16 * count, 16, count, 1);
+    const order = cycle(count, { fps: 6, pingPong: true });
+    assert.equal(strip.frames.length, count);
+    assert.equal(order.length, count * 2 - 2);
+    assert.deepEqual(order.slice(0, count), cycle(count, { fps: 6, pingPong: false }));
+    assert.equal(order.filter((n) => n === 0).length, 1);
+    assert.equal(order.filter((n) => n === count - 1).length, 1);
+    assert.ok(order.every((n, i) => Math.abs(n - order[(i + 1) % order.length]) === 1));
+  }
+});
+
+test('wrong divisors and resource path injection cannot create a clip', () => {
+  for (const [w, h, c, r] of [
+    [11, 10, 2, 2],
+    [60, 13, 3, 3],
+    [16, 8, 1, 1],
+    [144, 72, 16, 9],
+    [64, 64, 1.5, 2],
+    [NaN, 64, 2, 2],
+    [2049, 10, 3, 1],
+    [0, 20, 2, 1],
+    [100, 100, 2, 0],
+  ])
+    assert.throws(() => gridSheet(w, h, c, r));
+  for (const fps of [0, 31, 9.5, NaN, '12']) assert.throws(() => cycle(3, { fps, pingPong: true }));
+  for (const path of [
+    'res://outside.tres',
+    './file.tres',
+    'frame"\\n[resource]',
+    'af-1-1234567890123456.tres\n',
+  ])
+    assert.throws(() => spriteFrames([path, path], { fps: 10, pingPong: true }));
+});
+
+test('a 128-cell sheet creates 131 safe files with one shared atlas', async () => {
+  const grid = gridSheet(128, 1, 128, 1);
+  const bytes = await encodeRgba(128, 1, new Uint8Array(512));
+  const result = inspect(await godotZip(grid, bytes, { fps: 30, pingPong: true }));
+  assert.equal(result.size, 131);
+  const text = result.get('motion.tres').toString();
+  for (const frame of grid.frames)
+    assert.ok(text.includes('path="' + (await resourceName(frame.name)) + '"'));
+  assert.equal(text.match(/ExtResource/g).length, 254);
+  assert.equal(text.match(/ext_resource/g).length, 128);
+  assert.match(text, /"speed": 30.0/);
+  assert.deepEqual(new Uint8Array(result.get('atlas.png')), bytes);
 });

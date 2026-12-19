@@ -6,7 +6,15 @@ Pack transparent sprites, inspect the frame rectangles and recover individual PN
 
 ![Sprite sheet packing and extraction for desktop and web](docs/preview.webp)
 
-## Try it
+## Animate a strip
+
+Open [Animation](https://ivan-beneda.vezen.chatgpt.site/play/atlas-forge/?lang=en&mode=animation). Step through the lantern moth with the arrow keys, change speed or try ping-pong. A complete return journey for eight frames contains fourteen steps. Drop in a PNG strip from [Pixel Forge](https://ivan-beneda.vezen.chatgpt.site/?p=pixels&lang=en) or enter the dimensions of your own regular grid. **Godot 4 · SpriteFrames** supplies a ready-to-play `motion.tres` clip for AnimatedSprite2D.
+
+![Lantern moth and the eight source frames](docs/animation.webp)
+
+See [the playback rules, Slovak guide and Godot checks](docs/godot.md#play-an-animation). The [C# dialog](Desktop/MotionDialog.cs) works offline. A separate [TypeScript module](src/motion.ts) implements the same frame and naming rules in the browser.
+
+## Pack a set
 
 1. Use the 24 miniature pixel drawings, or clear the sample set and drop your own PNG files.
 2. Select a sprite in the source list or click its frame. Adjust padding and toggle texture extrusion. Switch off power-of-two sizing to trade predictable dimensions for a closer fit.
@@ -43,6 +51,8 @@ dotnet publish Desktop/AtlasForge.csproj -c Release -r win-x64 --self-contained 
 ./dist-win/AtlasForge.exe --verify new-test-directory | Out-Null
 Get-Content new-test-directory/result.txt
 ```
+
+To turn eight horizontal cells into an animation, run `AtlasForge.exe --animation strip.png 8 1 6 forward walk.zip`. Arguments after the PNG are columns, rows, FPS, `forward` or `pingpong`, and the new ZIP path.
 
 To convert an existing pair without changing its layout, run `AtlasForge.exe --godot atlas.json atlas.png atlas-godot.zip`. Choose a new ZIP filename. A previous export will be left intact.
 

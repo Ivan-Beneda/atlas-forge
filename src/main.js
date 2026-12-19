@@ -3,15 +3,17 @@ import { $, t, download, toast, ready } from './ui.js';
 import { pack, pngSize, validate, readSheet, COUNT, LIMIT } from './pack.ts';
 import { godotZip } from './godot.ts';
 import sample from './examples.json';
+import { motionEditor } from './animation.js';
 import './style.css';
 
 $('#app').innerHTML = `
 <header class="row"><svg viewBox="0 0 32 32" width="31" aria-hidden="true"><path fill="currentColor" d="M1 1h18v18H1zm21 0h9v12h-9zm0 15h9v15h-9zm-21 6h8v9H1zm11 0h7v9h-7z"/></svg>
-<h1>Atlas Forge</h1><small>SPRITE TOOLS</small>
+<h1>Atlas Forge</h1><div class="mode" role="group" aria-label="${t('Pracovný režim', 'Workspace')}"><button id="atlas-mode">Atlas</button><button id="motion-mode">${t('Animácia', 'Animation')}</button></div>
 <button class="push" id="sample">${t('Ukážková sada', 'Sample set')}</button>
 <button id="open">${t('Otvoriť atlas', 'Open atlas')}</button>
+<p class="film-drop">${t('Presuň sem jeden pás alebo mriežku PNG. Obrázok ostáva v zariadení.', 'Drop one PNG strip or grid here. Images stay on this device.')}</p>
 <input type="file" id="pair" multiple accept=".png,.json" hidden></header>
-<div id="workspace">
+<div id="atlas"><div id="workspace">
 <aside><h2>${t('Zdroje', 'Sources')} <span id="count"></span></h2>
 <div id="list"></div>
 <div class="row"><button id="add">+ PNG</button><button id="clear" class="push">${t('Vyprázdniť', 'Clear')}</button></div>
@@ -36,7 +38,7 @@ $('#app').innerHTML = `
 </div>
 <footer class="row"><p>${t('Obrázky ostávajú v tomto zariadení. Na otvorenie atlasu vyber naraz jeho PNG aj JSON.', 'Images stay on your device. To reopen an atlas, select its PNG and JSON files together.')}</p>
 <div class="exports"><button id="json">${t('Súradnice', 'Frames')} .json ↓</button><button id="export" class="primary">${t('Textúra', 'Sheet')} .png ↓</button>
-<button id="godot" title="${t('Vytvoriť výrezy pre Godot 4', 'Build AtlasTexture resources for Godot 4')}">Godot 4 · ZIP ↓</button></div></footer>
+<button id="godot" title="${t('Vytvoriť výrezy pre Godot 4', 'Build AtlasTexture resources for Godot 4')}">Godot 4 · ZIP ↓</button></div></footer></div><div id="animation" hidden></div>
 `;
 const canvas = (w, h) => {
   const c = document.createElement('canvas');
@@ -64,17 +66,17 @@ async function saveImage(c, data, name) {
     toast(t('Obrázok sa nepodarilo uložiť.', 'Unable to save the image.'));
   }
 }
-function examples() {
-  return sample.sprites.map(({ name, rows }) => {
+function examples(art = sample) {
+  return art.sprites.map(({ name, rows }) => {
     const c = canvas(rows[0].length, rows.length),
       g = c.getContext('2d');
     rows.forEach((row, y) =>
       [...row].forEach((value, x) => {
         if (value !== '.') {
-          g.fillStyle = '#' + sample.palette[value];
+          g.fillStyle = '#' + art.palette[value];
           g.fillRect(x, y, 1, 1);
         }
-      })
+      }),
     );
     return { name, w: c.width, h: c.height, c, data: previewBytes(c) };
   });
@@ -240,15 +242,15 @@ $('#godot').onclick = async () => {
     toast(
       t(
         'Rozbaľ ZIP do nového priečinka v projekte Godot 4.',
-        'Extract the ZIP into a new folder in your Godot 4 project.'
-      )
+        'Extract the ZIP into a new folder in your Godot 4 project.',
+      ),
     );
   } catch {
     toast(
       t(
         'ZIP sa nepodarilo vytvoriť. Skontroluj názvy obrázkov a bezpečné pripojenie.',
-        'Cannot create ZIP. Check sprite names and use HTTPS or localhost.'
-      )
+        'Cannot create ZIP. Check sprite names and use HTTPS or localhost.',
+      ),
     );
   } finally {
     exporting = false;
@@ -340,15 +342,22 @@ for (const [id, input] of [
     e.target.value = '';
   };
 }
+const motion = motionEditor({ examples, pixels, encode, fit, fail });
 window.addEventListener('dragover', (e) => {
   e.preventDefault();
-  area.classList.add('over');
+  if (motion.active) $('#app').classList.add('drag-motion');
+  else area.classList.add('over');
 });
-window.addEventListener('dragleave', () => area.classList.remove('over'));
+window.addEventListener('dragleave', () => {
+  area.classList.remove('over');
+  $('#app').classList.remove('drag-motion');
+});
 window.addEventListener('drop', (e) => {
   e.preventDefault();
   area.classList.remove('over');
-  open([...e.dataTransfer.files]);
+  $('#app').classList.remove('drag-motion');
+  if (motion.active) motion.load([...e.dataTransfer.files]);
+  else open([...e.dataTransfer.files]);
 });
 new ResizeObserver(fit).observe(area);
 render(examples());

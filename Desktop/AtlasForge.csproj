@@ -8,14 +8,16 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>AtlasForge</AssemblyName>
     <ApplicationIcon>AtlasForge.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>Atlas Forge</Authors>
     <RepositoryUrl>https://github.com/Ivan-Beneda/atlas-forge</RepositoryUrl>
-    <Description>Pack and extract sprite sheets without a server.</Description>
+    <Description>Pack sprite atlases and animate PNG grids for Godot 4 offline.</Description>
     <DebugType>none</DebugType>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../src/examples.json" LogicalName="samples" />
+    <EmbeddedResource Include="../src/moth.json" LogicalName="moth" />
   </ItemGroup>
 </Project>

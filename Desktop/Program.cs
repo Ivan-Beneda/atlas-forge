@@ -16,6 +16,8 @@ internal static class Program
             try
             {
                 if (args is ["--verify", var output]) Verify.Run(output);
+                else if (args is ["--animation", var file, var columns, var rows, var fps, var mode, var destinationZip])
+                    Motion.ConvertStrip(file, columns, rows, fps, mode, destinationZip);
                 else if (args is ["--godot", var json, var png, var target])
                     GodotArchive.ConvertPair(json, png, target);
                 else if (args is ["--sample", var destination])
@@ -143,7 +145,7 @@ internal sealed class Editor : Form
     private readonly NumericUpDown gap = new() { Minimum = 0, Maximum = 8, Value = 1, Width = 56, BackColor = Dark, ForeColor = Color.White };
     private readonly CheckBox power = new() { Text = "Power of two", Checked = true, AutoSize = true };
     private readonly CheckBox bleed = new() { Text = "Extrude edges", AutoSize = true };
-    private readonly CheckBox bounds = new() { Text = "Frame guides", Checked = true, AutoSize = true };
+    private readonly CheckBox bounds = new() { Text = "Guides", Checked = true, AutoSize = true };
     private readonly Label info = new() { AutoSize = true, ForeColor = Lime, Padding = new(0, 7, 0, 0) };
     private readonly Label file = new() { AutoSize = false, Dock = DockStyle.Fill, AutoEllipsis = true, ForeColor = Color.LightGray, TextAlign = ContentAlignment.MiddleLeft };
     private readonly AtlasView view = new();
@@ -193,7 +195,11 @@ internal sealed class Editor : Form
         edit.Controls.AddRange([Btn("Save PNG", One), Btn("Remove", Remove)]);
         var opts = Row(); root.Controls.Add(opts, 1, 2);
         opts.Controls.AddRange([new Label { Text = "Padding", AutoSize = true, Margin = new(3, 10, 4, 2) }, gap, power, bleed, bounds]);
-        foreach (Control c in opts.Controls.Cast<Control>().Skip(1)) c.Margin = new Padding(6, 9, 6, 0);
+        foreach (Control c in opts.Controls.Cast<Control>().Skip(1)) c.Margin = new Padding(3, 9, 3, 0);
+        var animate = Btn("Animation…", () => { using var studio = new MotionDialog(); studio.ShowDialog(this); });
+        animate.AccessibleDescription = "Slice a strip or regular grid for AnimatedSprite2D in Godot 4.";
+        animate.ForeColor = MotionDialog.Amber;
+        opts.Controls.Add(animate);
         root.Controls.Add(info, 0, 3);
         root.Controls.Add(file, 1, 3);
         gap.ValueChanged += (_, _) => Settings();

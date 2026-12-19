@@ -121,6 +121,58 @@ internal static class Verify
                 extrude = false, frames = new[] { new { name = "single", w = 1, h = 1, x = 0, y = 0 } } });
             File.WriteAllText(missing, noGap);
             Refuse(() => Packing.ReadLayout(missing));
+            for (int n = 2; n <= 128; n++)
+            {
+                var clip = new Motion(12, true);
+                int[] cycle = clip.Cycle(n);
+                Is(cycle.Length == 2 * n - 2 && cycle.Count(i => i == n - 1) == 1, "single endpoints");
+                Is(cycle[0] == 0 && cycle[^1] == 1, "seamless cycle boundary");
+                Is(Motion.Grid(16 * n, 16, n, 1).Frames[^1].X == 16 * (n - 1), "grid position");
+            }
+            Refuse(() => Motion.Grid(72, 17, 3, 2));
+            Refuse(() => Motion.Grid(100, 100, int.MaxValue, 2));
+            Refuse(() => Motion.Grid(100, 100, 1, 1));
+            Refuse(() => new Motion(31, false).Cycle(8));
+            Refuse(() => new Motion(0, true).Cycle(8));
+            using var studio = new MotionDialog
+            {
+                ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
+                Location = new Point(-16000, -16000)
+            };
+            studio.Show();
+            Application.DoEvents();
+            Is(studio.Export.Enabled && studio.Step == 0, "moth loaded");
+            studio.SaveTo(Path.Combine(output, "moth.zip"));
+            Refuse(() => studio.SaveTo(Path.Combine(output, "moth.zip")));
+            studio.Columns.Value = 7;
+            Is(!studio.Export.Enabled && !studio.Play.Enabled, "needs full columns");
+            studio.Columns.Value = 4;
+            studio.Rows.Value = 2;
+            studio.Fps.Value = 6;
+            studio.Ping.Checked = true;
+            studio.MoveTo(-1);
+            Is(studio.Step == 13, "eight-cell ping-pong wraps at 14");
+            studio.SaveTo(Path.Combine(output, "grid-motion.zip"));
+            studio.Columns.Value = 8; studio.Rows.Value = 1;
+            studio.MoveTo(1);
+            Application.DoEvents();
+            void Screenshot(Form dialog, string file)
+            {
+                using var shot = new Bitmap(dialog.Width, dialog.Height);
+                dialog.DrawToBitmap(shot, new Rectangle(0, 0, dialog.Width, dialog.Height));
+                shot.Save(Path.Combine(output, file), ImageFormat.Png);
+            }
+            Screenshot(studio, "animation.png");
+            studio.Size = studio.MinimumSize;
+            Application.DoEvents();
+            Screenshot(studio, "animation-small.png");
+            studio.Play.PerformClick();
+            Is(studio.Play.Text == "Pause", "playing");
+            studio.MoveTo(2);
+            Is(studio.Play.Text == "Play" && studio.Step == 2, "stopped while scrubbing");
+            studio.LoadFile(Path.Combine(output, "colours", "atlas.png"));
+            Is(studio.Fps.Value == 6, "preserve FPS");
+            studio.Hide();
             using var form = new Editor();
             form.ShowInTaskbar = false;
             form.StartPosition = FormStartPosition.Manual;
@@ -137,6 +189,11 @@ internal static class Verify
             Application.DoEvents();
             var toolbar = zipButton.Parent!;
             Is(toolbar.Controls.Cast<Control>().All(b => b.Right <= toolbar.ClientSize.Width), "visible toolbar");
+            var animation = form.Controls.OfType<TableLayoutPanel>().Single().Controls.OfType<FlowLayoutPanel>()
+                .SelectMany(c => c.Controls.OfType<Button>()).Single(b => b.Text == "Animation…");
+            Screenshot(form, "window-small.png");
+            Is(animation.Right <= animation.Parent!.ClientSize.Width && animation.Bottom <= animation.Parent.ClientSize.Height,
+                "visible animation button");
             toolbar.Controls.OfType<Button>().Single(b => b.Text == "Clear").PerformClick();
             Is(!zipButton.Enabled, "Godot disabled without an atlas");
             toolbar.Controls.OfType<Button>().Single(b => b.Text == "Samples").PerformClick();

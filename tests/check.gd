@@ -1,6 +1,7 @@
 extends SceneTree
 
 var count := 0
+var steps := 0
 var samples := 0
 var failure := ""
 
@@ -13,6 +14,7 @@ func inspect(folder: String) -> bool:
     original.convert(Image.FORMAT_RGBA8)
     var files := DirAccess.get_files_at(root)
     var loaded: Texture2D
+    var textures: Array[AtlasTexture] = []
     for frame in spec.frames:
         failure = folder + " / " + str(frame.name)
         var suffix := "-" + str(frame.name).sha256_text().left(16) + ".tres"
@@ -30,6 +32,7 @@ func inspect(folder: String) -> bool:
         if item.atlas.resource_path != root + "atlas.png" or (loaded != null and loaded != item.atlas):
             return false
         loaded = item.atlas
+        textures.append(item)
         var region := Rect2(frame.x, frame.y, frame.w, frame.h)
         if item.region != region or item.get_size() != region.size:
             return false
@@ -54,6 +57,34 @@ func inspect(folder: String) -> bool:
                     return false
                 samples += 1
         count += 1
+    if files.has("motion.tres"):
+        failure = folder + " / AnimatedSprite2D"
+        var truth: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root + "expected.json"))
+        var clip := load(root + "motion.tres") as SpriteFrames
+        if not clip or not clip.has_animation(&"default"):
+            return false
+        if clip.get_frame_count(&"default") != truth.order.size() or clip.get_animation_speed(&"default") != truth.fps:
+            return false
+        if clip.has_method("get_animation_loop_mode"):
+            if int(clip.call("get_animation_loop_mode", &"default")) != 1:
+                return false
+        elif not clip.call("get_animation_loop", &"default"):
+            return false
+        var player := AnimatedSprite2D.new()
+        player.sprite_frames = clip
+        player.play(&"default")
+        var valid := player.is_playing()
+        for i in range(truth.order.size()):
+            player.frame = i
+            var frame: AtlasTexture = textures[int(truth.order[i])]
+            if player.frame != i or player.sprite_frames.get_frame_texture(player.animation, i) != frame:
+                valid = false
+            if clip.get_frame_duration(player.animation, i) != 1.0:
+                valid = false
+            steps += 1
+        player.free()
+        if not valid:
+            return false
     return true
 
 func _init() -> void:
@@ -69,5 +100,5 @@ func _init() -> void:
     if total < 1 or count < 1:
         quit(1)
         return
-    print("GODOT PASS ", total, " archives / ", count, " textures / ", samples, " pixels")
+    print("GODOT PASS ", total, " archives / ", count, " textures / ", samples, " pixels / ", steps, " animation steps")
     quit(0)

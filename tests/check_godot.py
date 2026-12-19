@@ -26,17 +26,41 @@ def filename(name):
     return f'af-{stem}-{digest}.tres'
 
 
+def motion_spec(raw, frames):
+    """Match the entire file against a known sequence, never parse arbitrary TRES."""
+    source = raw.decode('ascii')
+    rate = re.search(r'"speed": ([1-9][0-9]?)\.0\n', source)
+    require(rate and 1 <= int(rate[1]) <= 30, 'Invalid FPS')
+    count = len(frames)
+    require(2 <= count <= 128, 'Invalid cell count')
+    declarations = ''.join(
+        f'[ext_resource type="AtlasTexture" path="{filename(frame["name"])}" id="{i}_frame"]\n'
+        for i, frame in enumerate(frames, 1))
+    prefix = (f'[gd_resource type="SpriteFrames" load_steps={count + 1} format=3]\n\n'
+              + declarations + '\n[resource]\nanimations = [{\n"frames": [')
+    suffix = '],\n"loop": true,\n"name": &"default",\n"speed": ' + rate[1] + '.0\n}]\n'
+    forward = list(range(count))
+    for sequence in [forward, forward + forward[-2:0:-1]]:
+        body = ',\n'.join('{"duration": 1.0, "texture": ExtResource("' + str(i + 1)
+                           + '_frame")}' for i in sequence)
+        if source == prefix + body + suffix:
+            return dict(fps=int(rate[1]), order=sequence)
+    raise ValueError('Wrong motion declaration')
+
+
 def unpack(archive, folder):
     """Only materialise the known, inert texture resources from our test archives."""
     with ZipFile(archive) as z:
         entries = z.infolist()
-        require(3 <= len(entries) <= 130, 'Unexpected file count')
+        require(3 <= len(entries) <= 131, 'Unexpected file count')
         require(sum(i.file_size for i in entries) <= 20 * 1024**2, 'Archive too large')
         require(z.testzip() is None, 'CRC failed')
         meta = z.read('atlas.json')
         spec = json.loads(meta)
         frames = spec['frames']
-        require(spec['format'] == 'atlas-forge/1' and len(frames) + 2 == len(entries), 'Metadata')
+        animated = 'motion.tres' in z.namelist()
+        require(1 <= len(frames) <= 128 and spec['format'] == 'atlas-forge/1'
+                and len(frames) + 2 + animated == len(entries), 'Metadata')
         files = {'atlas.json': meta, 'atlas.png': z.read('atlas.png')}
         for frame in frames:
             name = filename(frame['name'])
@@ -51,8 +75,13 @@ def unpack(archive, folder):
                         f'region = Rect2({x}, {y}, {w}, {h})\nfilter_clip = true\n')
             files[name] = z.read(name)
             require(files[name] == resource.encode(), 'Wrong declaration')
+        if animated:
+            files['motion.tres'] = z.read('motion.tres')
+            expected = motion_spec(files['motion.tres'], frames)
         require(set(files) == set(z.namelist()), 'Unexpected entries')
         folder.mkdir()
+        if animated:
+            write_new(folder / 'expected.json', json.dumps(expected).encode())
         for name, data in files.items():
             write_new(folder / name, data)
 

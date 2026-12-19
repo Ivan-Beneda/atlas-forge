@@ -1,0 +1,54 @@
+{
+  "palette": {
+    "k": "16192d",
+    "b": "372545",
+    "m": "733251",
+    "r": "c15245",
+    "o": "ef8237",
+    "y": "ffc553",
+    "w": "fff2b0",
+    "t": "66e6bd",
+    "a": "248ca2",
+    "p": "d4fff1",
+    "q": "385484"
+  },
+  "sprites": [
+    {
+      "name": "lantern-moth",
+      "rows": [
+        "...............................y.......................................................................................................................................................................................................................o........................................",
+        "......................................................................................................................................................................................................................................................owo..................................y....",
+        "...............................................................................kk..................kk..........................................................................y...................................y...................................o........................................",
+        "..............................................w..............w.............o..kkw.w..............w.wkk.................k............k..............y............................................................................................................................................",
+        "..........w..............w.............kkk....yo............oy....kkk.....owo.kywkyo............oykwyk.........y......wy............yw............................................................................................w..............w....................w..............w..........",
+        "...y......yo............oy............kyywkkkk.k............k.kkkkwykk.....o..koyoykkk........kkkyoyok................yokk........kkoy....................w.kk........kk.w...................kw..............wk...................yo............oy....................yo............oy..........",
+        "...kk......k............k......kk.....kyywoyyykkk..........kkkyyyowyyk........krooookw........wkoooork................kkyyk......kyykk....................yokwk......kwkoy..................kyyok..........koyyk...................k............k......................k............k...........",
+        "..kywkkkkk..k..........k..kkkkkwyk....kooyorooywwkk......kkwwyooroyook........kmrorrrkk......kkrrrormk................kokow......wokok.....................kkwy......ywkk...................kywky..........ykwyk.............kkk.kk.k..........k.kk.kkk.................k..........k............",
+        ".kkywoyyyykkwkk......kkwkkyyyyowykk...krooorrrrooykk....kkyoorrrrooork.........krobbrrkk....kkrrbbork.................korkok....kokrok......................kyok....koyk....................koyrkkk......kkkryok............kkywkyykkkk......kkkkyykwykk......kkk.kkkkkkkkk......kkkkkkkkk.kkk..",
+        ".kyoyoroooywoykk....kkyowyoooroyoyk...kmororbbrrrookkkkkkoorrrbbroromk.........krrttbrokkkkkkorbttrrk..................mrbkw....wkbrm.......................kkrw....wrkk....................koorrkwk....kwkrrook............kyywyooywwkk....kkwwyooywyyk.....kkywkyyyyywwkkk....kkkwwyyyyykwykk.",
+        ".koooorrrrrorookkkkkkoororrrrrooook....kmrrbttbmrrokywwykorrmbttbrrmk...........rrtptrrkywwykrrtptrr...................obtmkkkkkkmtbo........................rko....okr.....................korrbokw....wkobrrok............kooyrrrroookkkkkkooorrrryook.....kyyworooorooyokkkkkkoyoorooorowyyk.",
+        ".krororbbbrrrrokywwykorrrrbbbrorork....korrbtptbrrktkwwktkrrbtptbrrok...........oyttbrktkwwktkrbttyo...................kbpbkywwykbpbk........................rtkkkkkktr......................mrbtrrkkkkkkrrtbrm.............kroorbbrrrokywwykorrrbbroork.....kooyorrrrrrrookywwykoorrrrrrroyook.",
+        ".kmmrrbtttbmrrktkwwktkrrmbtttbrrmmk.....krybttbyrokkkyykkkorybttbyrk............krbborkkkyykkkrobbrk...................kbtktkwwktktbk........................rpkywwykpr......................orbpmrkywwykrmpbro.............kmorrttbmrktkwwktkrmbttrromk.....krooorbbbbmrrktkwwktkrrmbbbbrooork.",
+        "..korrbtpptbrokkkyykkkorbtpptbrrok......korobboyroykyooykyoryobborok.............moorookyooykooroom.....................obkkkyykkkbo.........................rktkwwktkr......................krbtbktkwwktkbtbrk..............kmrbtptbrkkkyykkkrbtptbrmk......kmorobttttbrrkkkyykkkrrbttttboromk.",
+        "..kkrybtttbyroykyooykyorybtttbyrkk.......kmoooryoykoywwyokyoyrooomk..............kyroykoywwyokyoryk.....................ooykyooykyoo.........................okkkyykkko......................koobykkkyykkkybook..............korbttbyrykyooykyrybttbrok.......kmrrbtppbyroykyooykyorybpptbrrmk..",
+        "...korobbboyoykoywwyokyoyobbborok........kkryroryorkyrrykroyroryrkk..............kmrrrokyrrykorrrmk.....................rrkoywwyokrr.........................kokyooykok.......................kooyrkyooykryook................krbbboyrkoywwyokryobbbrk........korrbtttoyrokoywwyokoryotttbrrok..",
+        "....kmooooryyorkyrrykroyyroooomk........kktkmrrormkkroorkkmrorrmktkk............kqqkmmmkroorkmmmkqqk....................krokyrrykork..........................koywwyok.........................rrykoywwyokyrr.................kooooryorkyrrykroyrooook.........kryobbbryoyrkyrrykryoyrbbboyrk...",
+        "....kkryrrorrmkkroorkkmrrorryrkk........kttaakmmmktkryyrktkmmmkaattk...........kkattkkkkryyrkkkkttakk..................kqkmkroorkmkqk.........................rkyrrykr........................kkrrykyrrykyrrkk................kkoyrorykkroorkkyroryokk.........koroooooryokkroorkkoyrooooorok...",
+        "....kpkmrrromktkryyrktkmorrrmkpk........kptakykkkqakroorkaqkkkykatpko..........ktaaqykakroorkakyqaatk..................katkkryyrkktak.......y................kkkroorkkk.......................ktkorkroorkroktk.................krmrrortkryyrktrorrmrk...........kmryrrrormtkryyrktmrorrryrmk....",
+        ".....ktbkkmmkqakroorkaqkmmkkbtk..........ktbkwwyktakryyrkatkywwkbtkowo.........kpakyykakryyrkakyykapk...y..............taqkkroorkkqat........................ttkryyrktt.......................ttammkryyrkmmatt..................kbkmmmakroorkammmkbk.............kkmrrmmmkakroorkakmmmrrmkk.....",
+        "......kaqkkkktakryyrkatkkkkqak..y.........kaqkkktaqkkmmkkqatkkkqak..o...........kbkwktqkkmmkkqtkwkbk...................paykkryyrkkyap........................tqkroorkqt.......................ptkkkkroorkkkktp..................kaqkkkakryyrkakkkqak...............kkkkkkaakryyrkaakkkkkk...y...",
+        ".......kattttaqkkmmkkqattttak..............katttaqk..kk..kqatttak................aqktak..kk..katkqa....................kbwtqkmmkqtwbk........................tykryyrkyt.......................ktkytkryyrktyktk...................kataqqkkmmkkqqatak................kqtttaqqkkmmkkqqatttqk.......",
+        ".......kqaaqaqk..kk..kqaqaaqk........y.....kqaaqkk........kkqaaqk................katqk........kqtak.....................akak.kk.kaka.........................twakmmkawt........................kqkaqkmmkqakqk....................kqqkkk..kk..kkkqqk..........o.....kqaaqkkk..kk..kkkqaaqk.......",
+        ".y.....kqkkkkk........kkkkkqk..............kqkkk............kkkqk................kqak..........kaqk.....................ktk......ktk.........................kkq.kk.qkk.........................atqk.kk.kqta.....................kqk............kqk.........owo...kakkkk............kkkkak......",
+        "......kak...o..............kak............kak..................kak...............kqky...........kqk.....................ka........ak..........................tk....kt...............y..........qqk......kqq.............y.....kkak..............kakk........o...ktk....................ktk.....",
+        ".....ktk...owo..............ktk..........ktk....y...............ktk..............ak..............ka.....................kk........kk..........................a......a.....o....................qk........kq...................ktk................kyk............kk......................kk.....",
+        ".....kk.....o................kk..........kk......................kk.............kk................kk....................a..........a..........................k......k....owo..................kk..........kk..y................k...y..............k....................y.......................",
+        "................................................................................k..................y...................kk..........kk..y.....................k........k....o..................kt............tk..................................................................................",
+        ".......................................................................................................................k............k........................t........t.......................kk............kk..................................................................................",
+        ".............................................................................................................................................................k........k.........................................................................................................................",
+        "................................................................................................................................................................................................................................................................................................",
+        "................................................................................................................................................................................................................................................................................................"
+      ]
+    }
+  ]
+}
