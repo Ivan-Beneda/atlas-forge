@@ -1,4 +1,4 @@
-ATLAS FORGE 1.2   /   Windows x64
+ATLAS FORGE 1.3.0   /   Windows x64
 
 SK
 Rozbaľ archív a otvor AtlasForge.exe. Program je nepodpísaný.
@@ -22,6 +22,28 @@ Na uzle AnimatedSprite2D nastav ako Sprite Frames súbor motion.tres.
 Vyber animáciu default. Pri pixelovej grafike použi filter Nearest.
 Pred zatvorením okna si výsledky ulož. Pracovná plocha sa neobnovuje.
 
+Klipy
+Clips otvorí strižňu so štyrmi animáciami robota Rivet. Tlačidlom SK
+zapneš slovenčinu v tomto okne. Z atlasu prevezme celú textúru z hlavného
+okna. V staršom okne Animation zvoľ Edit clips na prenesenie časovania.
+Môžeš otvoriť PNG alebo spolu PNG a JSON. Deliť vytvorí nový klip z mriežky.
+Na obrázku vyber políčko, so Shiftom upravíš rozsah. Trvanie 2 pri 10 FPS
+znamená 200 ms. Tlačidlo + pridá klip. Ctrl + Z vráti zmenu. Ctrl + Y ju zopakuje.
+ZIP ulož pod novým názvom. Ak chceš pokračovať v úpravách, z rozbaleného
+archívu spolu vyber pôvodné atlas.png, atlas.json a motion.tres.
+
+Godot 4
+Celý ZIP rozbaľ do nového priečinka projektu. Priraď motion.tres do poľa
+Sprite Frames na uzle AnimatedSprite2D a zvoľ klip.
+
+Unity 6
+ZIP s animáciami rozbaľ mimo projektu. V projekte s balíkom 2D Sprite
+skontroluj súbor Unity/Editor/AtlasForgeClips.cs z balíka programu a vlož
+ho do Assets/Editor. Po kompilácii zvoľ Tools > Atlas Forge > Import clips
+a vyber atlas.json. Vznikne nový priečinok s textúrou, výrezmi, klipmi
+a Clips.controller. Ten priraď k Animatoru pri SpriteRenderer. Prechody medzi
+stavmi nastav v hre. Každý ďalší import používa samostatný priečinok.
+
 EN
 Extract the archive and run AtlasForge.exe. The executable is unsigned.
 Clear the sample set, then drop your own PNGs or use + PNG. Source files are
@@ -40,14 +62,41 @@ Extract the entire ZIP into the project. Set Sprite Frames to motion.tres
 on an AnimatedSprite2D. Play default. Try Nearest for enlarging pixel art.
 Save your work before closing the window.
 
+Clips
+Choose Clips to open Rivet's four animations. The SK switch applies to this
+window. From atlas copies the entire packed sheet. Edit clips in Animation
+transfers the strip, speed and current frame. Or open a PNG with or without
+its JSON. Slice starts a fresh clip. Pick a source cell or Shift + click
+to adjust a range. Hold 2 at 10 FPS gives 200 ms. Use + for another clip.
+Ctrl + Z undoes, Ctrl + Y redoes. Export a fresh ZIP before closing.
+To reopen select the original atlas.png, atlas.json and motion.tres together.
+
+Godot 4
+Expand the whole animation ZIP in a fresh project folder and assign
+motion.tres to Sprite Frames on AnimatedSprite2D. Choose a clip by name.
+
+Unity 6
+Extract the animation ZIP outside the project. With 2D Sprite installed,
+review Unity/Editor/AtlasForgeClips.cs from this release and put that file in
+Assets/Editor. Once compiled, choose Tools > Atlas Forge > Import clips and
+select atlas.json. Each import creates a new folder. Attach the generated
+Clips.controller to an Animator beside the SpriteRenderer. Set transitions
+in your own game.
+
 COMMAND LINE
 AtlasForge.exe --sample sample-output
 AtlasForge.exe --pack output-dir hero.png tree.png
 AtlasForge.exe --godot atlas.json atlas.png atlas-godot.zip
 AtlasForge.exe --animation strip.png 8 1 6 forward walk.zip
 AtlasForge.exe --animation grid.png 4 2 12 pingpong swing.zip
+AtlasForge.exe --clips
+AtlasForge.exe --clips-sk
+AtlasForge.exe --clips-demo rivet.zip
+AtlasForge.exe --clips strip.png 8 1 clips.zip idle:1:4:8:loop:3,2,2,1 jump:5:8:12:once
+AtlasForge.exe --reopen-clips atlas.png atlas.json motion.tres copy.zip
 AtlasForge.exe --verify new-test-directory
 
 No network service or installer is required. Runtime notices are in Notices.
 https://github.com/Ivan-Beneda/atlas-forge
 https://github.com/Ivan-Beneda/atlas-forge/blob/main/docs/godot.md
+https://github.com/Ivan-Beneda/atlas-forge/blob/main/docs/clips.md

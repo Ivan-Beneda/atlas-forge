@@ -8,16 +8,18 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>AtlasForge</AssemblyName>
     <ApplicationIcon>AtlasForge.ico</ApplicationIcon>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>Atlas Forge</Authors>
     <RepositoryUrl>https://github.com/Ivan-Beneda/atlas-forge</RepositoryUrl>
-    <Description>Pack sprite atlases and animate PNG grids for Godot 4 offline.</Description>
+    <Description>Pack sprite atlases and author timed animation clips for Godot 4 and Unity 6 offline.</Description>
     <DebugType>none</DebugType>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../src/examples.json" LogicalName="samples" />
     <EmbeddedResource Include="../src/moth.json" LogicalName="moth" />
+    <EmbeddedResource Include="../src/keeper.json" LogicalName="keeper" />
+    <Compile Include="../Unity/Editor/AtlasForgeClips.cs" Link="AtlasForgeClips.cs" />
   </ItemGroup>
 </Project>

@@ -39,12 +39,39 @@ def motion_spec(raw, frames):
     prefix = (f'[gd_resource type="SpriteFrames" load_steps={count + 1} format=3]\n\n'
               + declarations + '\n[resource]\nanimations = [{\n"frames": [')
     suffix = '],\n"loop": true,\n"name": &"default",\n"speed": ' + rate[1] + '.0\n}]\n'
+    # Exact, independent expectation for the multi-clip fixture. No general
+    # Godot resource loader or executable payload is accepted by the harness.
+    if count == 24:
+        examples = [
+            ('idle', 8, True, [1, 2, 3, 4, 5, 6], [4, 2, 1, 2, 1, 3]),
+            ('stride', 12, True, [7, 8, 9, 10, 11, 12], [1] * 6),
+            ('weld', 10, True, [13, 14, 15, 16, 17, 18, 17, 16, 15, 14],
+             [3, 1, 1, 2, 1, 2, 1, 2, 1, 1]),
+            ('liftoff', 9, False, [19, 20, 21, 22, 23, 24], [2, 2, 1, 1, 1, 4]),
+        ]
+        if '"name": &"repair"' in source:
+            # The browser workflow first lengthens frame 16 on both passes.
+            examples[2][-1][3] = examples[2][-1][7] = 3
+            examples.append(('repair', 15, True, [15, 16, 17, 16], [5, 1, 1, 1]))
+        elif '"name": &"clip_1"' in source:
+            examples = [('clip_1', 10, True, list(range(1, count + 1)), [1] * count)]
+        blocks = []
+        expected = {}
+        for name, fps, loop, cells, holds in examples:
+            body = ',\n'.join('{"duration": ' + str(h) + '.0, "texture": ExtResource("' +
+                               str(i) + '_frame")}' for i, h in zip(cells, holds))
+            blocks.append(body + '],\n"loop": ' + str(loop).lower() + ',\n"name": &"' + name +
+                          '",\n"speed": ' + str(fps) + '.0')
+            expected[name] = dict(fps=fps, loop=loop, order=[v - 1 for v in cells], holds=holds)
+        if source == prefix + '\n}, {\n"frames": ['.join(blocks) + '\n}]\n':
+            return expected
     forward = list(range(count))
     for sequence in [forward, forward + forward[-2:0:-1]]:
         body = ',\n'.join('{"duration": 1.0, "texture": ExtResource("' + str(i + 1)
                            + '_frame")}' for i in sequence)
         if source == prefix + body + suffix:
-            return dict(fps=int(rate[1]), order=sequence)
+            return dict(default=dict(fps=int(rate[1]), order=sequence,
+                                     loop=True, holds=[1] * len(sequence)))
     raise ValueError('Wrong motion declaration')
 
 

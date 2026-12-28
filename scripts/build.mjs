@@ -6,6 +6,7 @@ await build({
   entryPoints: ['src/main.js'],
   bundle: true,
   format: 'esm',
+  loader: { '.cs': 'text' },
   target: ['es2022'],
   outfile: 'dist/app.js',
   minify: true,

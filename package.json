@@ -1,8 +1,8 @@
 {
   "name": "atlas-forge",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
-  "description": "Sprite atlas packing and Godot 4 flipbook animation on desktop and web",
+  "description": "Offline sprite atlas packing and animation clips for Godot 4 and Unity 6",
   "homepage": "https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge",
   "repository": "github:Ivan-Beneda/atlas-forge",
   "type": "module",

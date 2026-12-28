@@ -1,5 +1,6 @@
 import { readSheet, pngSize, type Frame, type Sheet } from './pack.ts';
 import { zipFiles } from './zip.ts';
+import { spriteLibrary, type Cut } from './cuts.ts';
 import { spriteFrames, type Clip } from './motion.ts';
 
 const encoder = new TextEncoder();
@@ -31,7 +32,7 @@ function resource(f: Frame) {
   );
 }
 
-export async function godotZip(sheet: Sheet, pixels: Uint8Array, clip?: Clip) {
+export async function godotZip(sheet: Sheet, pixels: Uint8Array, clip?: Clip | Cut[]) {
   const size = pngSize(pixels);
   const { format, w, h, gap, extrude, frames } = readSheet(sheet, size.w, size.h);
   const layout = {
@@ -48,16 +49,11 @@ export async function godotZip(sheet: Sheet, pixels: Uint8Array, clip?: Clip) {
       bytes: encoder.encode(resource(f)),
     })),
   );
-  if (clip)
-    items.push({
-      name: 'motion.tres',
-      bytes: encoder.encode(
-        spriteFrames(
-          items.map((item) => item.name),
-          clip,
-        ),
-      ),
-    });
+  if (clip) {
+    const paths = items.map((item) => item.name);
+    const text = Array.isArray(clip) ? spriteLibrary(paths, clip) : spriteFrames(paths, clip);
+    items.push({ name: 'motion.tres', bytes: encoder.encode(text) });
+  }
   return zipFiles([
     { name: 'atlas.png', bytes: pixels },
     { name: 'atlas.json', bytes: encoder.encode(JSON.stringify(layout, null, 2)) },

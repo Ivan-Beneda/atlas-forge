@@ -61,30 +61,36 @@ func inspect(folder: String) -> bool:
         failure = folder + " / AnimatedSprite2D"
         var truth: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root + "expected.json"))
         var clip := load(root + "motion.tres") as SpriteFrames
-        if not clip or not clip.has_animation(&"default"):
+        if not clip or clip.get_animation_names().size() != truth.size():
             return false
-        if clip.get_frame_count(&"default") != truth.order.size() or clip.get_animation_speed(&"default") != truth.fps:
-            return false
-        if clip.has_method("get_animation_loop_mode"):
-            if int(clip.call("get_animation_loop_mode", &"default")) != 1:
+        for key in truth:
+            var id := StringName(key)
+            var spec_clip: Dictionary = truth[key]
+            failure = folder + " / AnimatedSprite2D / " + key
+            if not clip.has_animation(id) or clip.get_frame_count(id) != spec_clip.order.size():
                 return false
-        elif not clip.call("get_animation_loop", &"default"):
-            return false
-        var player := AnimatedSprite2D.new()
-        player.sprite_frames = clip
-        player.play(&"default")
-        var valid := player.is_playing()
-        for i in range(truth.order.size()):
-            player.frame = i
-            var frame: AtlasTexture = textures[int(truth.order[i])]
-            if player.frame != i or player.sprite_frames.get_frame_texture(player.animation, i) != frame:
-                valid = false
-            if clip.get_frame_duration(player.animation, i) != 1.0:
-                valid = false
-            steps += 1
-        player.free()
-        if not valid:
-            return false
+            if clip.get_animation_speed(id) != spec_clip.fps:
+                return false
+            if clip.has_method("get_animation_loop_mode"):
+                if int(clip.call("get_animation_loop_mode", id)) != int(spec_clip.loop):
+                    return false
+            elif clip.call("get_animation_loop", id) != spec_clip.loop:
+                return false
+            var player := AnimatedSprite2D.new()
+            player.sprite_frames = clip
+            player.play(id)
+            var valid := player.is_playing()
+            for i in range(spec_clip.order.size()):
+                player.frame = i
+                var frame: AtlasTexture = textures[int(spec_clip.order[i])]
+                if player.frame != i or player.sprite_frames.get_frame_texture(player.animation, i) != frame:
+                    valid = false
+                if clip.get_frame_duration(player.animation, i) != spec_clip.holds[i]:
+                    valid = false
+                steps += 1
+            player.free()
+            if not valid:
+                return false
     return true
 
 func _init() -> void:

@@ -1,5 +1,7 @@
 # From a sprite sheet to Godot 4
 
+For multiple named clips, frame holds and Unity import, see [the clip editor guide](clips.md). The single-animation workflow here still writes the same `default` animation.
+
 ## Import a set
 
 1. Open [Atlas Forge](https://ivan-beneda.vezen.chatgpt.site/?p=atlas-forge&lang=en) or start the [Windows build](https://github.com/Ivan-Beneda/atlas-forge/releases/latest). Click the heart, set padding to three and enable edge extrusion. The selected frame stays the same size.

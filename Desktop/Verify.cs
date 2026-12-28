@@ -145,13 +145,20 @@ internal static class Verify
             studio.SaveTo(Path.Combine(output, "moth.zip"));
             Refuse(() => studio.SaveTo(Path.Combine(output, "moth.zip")));
             studio.Columns.Value = 7;
-            Is(!studio.Export.Enabled && !studio.Play.Enabled, "needs full columns");
+            Is(!studio.Export.Enabled && !studio.Play.Enabled && !studio.ToClips.Enabled, "needs full columns");
             studio.Columns.Value = 4;
             studio.Rows.Value = 2;
             studio.Fps.Value = 6;
             studio.Ping.Checked = true;
             studio.MoveTo(-1);
             Is(studio.Step == 13, "eight-cell ping-pong wraps at 14");
+            var handoff = studio.CaptureClip();
+            using (handoff.Source)
+            {
+                Is(studio.ToClips.Enabled && handoff.Index == 13 && handoff.Clip.Fps == 6 &&
+                    handoff.Clip.Mode == "pingpong" && handoff.Clip.Name == "default", "Transfer to clips");
+                Is(handoff.Clip.Track().Length == 14, "Preserved reverse leg");
+            }
             studio.SaveTo(Path.Combine(output, "grid-motion.zip"));
             studio.Columns.Value = 8; studio.Rows.Value = 1;
             studio.MoveTo(1);
@@ -198,6 +205,7 @@ internal static class Verify
             Is(!zipButton.Enabled, "Godot disabled without an atlas");
             toolbar.Controls.OfType<Button>().Single(b => b.Text == "Samples").PerformClick();
             Is(zipButton.Enabled, "Godot restored after reloading");
+            ClipProof.Run(form, output, Is, Refuse, Screenshot);
             form.Hide();
             File.WriteAllText(Path.Combine(output, "result.txt"), $"Passed {checks} checks.");
         }

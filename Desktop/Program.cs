@@ -16,6 +16,14 @@ internal static class Program
             try
             {
                 if (args is ["--verify", var output]) Verify.Run(output);
+                else if (args is ["--clips-demo", var clipsZip]) Selection.ExportDemo(clipsZip);
+                else if (args is ["--reopen-clips", var atlasPng, var atlasJson, var resource, var copy])
+                {
+                    var value = Selection.Read([atlasPng, atlasJson, resource]);
+                    using (value.Source) value.Save(copy);
+                }
+                else if (args is ["--clips"] or ["--clips-sk"]) Application.Run(new ClipDesk(args[0] == "--clips-sk"));
+                else if (args.Length >= 6 && args[0] == "--clips") Selection.Export(args);
                 else if (args is ["--animation", var file, var columns, var rows, var fps, var mode, var destinationZip])
                     Motion.ConvertStrip(file, columns, rows, fps, mode, destinationZip);
                 else if (args is ["--godot", var json, var png, var target])
@@ -150,6 +158,11 @@ internal sealed class Editor : Form
     private readonly Label file = new() { AutoSize = false, Dock = DockStyle.Fill, AutoEllipsis = true, ForeColor = Color.LightGray, TextAlign = ContentAlignment.MiddleLeft };
     private readonly AtlasView view = new();
     private readonly Button engineExport;
+    internal readonly TextBox FindSprite = new()
+    {
+        PlaceholderText = "Find a sprite", AccessibleName = "Find a sprite", MaxLength = 96,
+        BackColor = Bg, ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle, Dock = DockStyle.Fill
+    };
     private List<Sprite> items = [];
     private bool syncing, lastPower = true;
     private Sprite? Current => names.SelectedItem as Sprite;
@@ -184,12 +197,40 @@ internal sealed class Editor : Form
         tools.Controls.AddRange([
             Btn("Samples", () => LoadNew(Packing.Samples())),
             Btn("Clear", () => LoadNew([])),
-            Btn("+ PNG", PickFiles), Btn("Open atlas", OpenSheet), engineExport, Btn("Save pair", Save, true)
+            Btn("+ PNG", PickFiles), Btn("Open atlas", OpenSheet), engineExport, Btn("Save pair", Save, true),
+            Btn("Clips…", OpenClips)
         ]);
+        foreach (Control tool in tools.Controls) tool.Margin = new Padding(2, 3, 2, 3);
+        tools.Controls[6].ForeColor = ClipCanvas.Aqua;
+        tools.Controls[6].AccessibleDescription = "Time multiple clips for Godot and Unity.";
         names.DrawItem += DrawItem;
         names.SelectedIndexChanged += (_, _) => Selection();
-        view.Picked = name => names.SelectedItem = items.Find(i => i.Name == name);
-        root.Controls.Add(names, 0, 1);
+        view.Picked = name =>
+        {
+            var target = items.Find(i => i.Name == name);
+            if (target != null && !names.Items.Contains(target)) FindSprite.Clear();
+            names.SelectedItem = target;
+        };
+        var sources = new TableLayoutPanel { Dock = DockStyle.Fill, Margin = Padding.Empty,
+            RowCount = 2, ColumnCount = 1 };
+        sources.ColumnStyles.Add(new(SizeType.Percent, 100));
+        sources.RowStyles.Add(new(SizeType.Absolute, 33));
+        sources.RowStyles.Add(new(SizeType.Percent, 100));
+        FindSprite.TextChanged += (_, _) => Filter(Current?.Name);
+        FindSprite.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; FindSprite.Clear(); }
+            if (e.KeyCode == Keys.Enter && names.Items.Count > 0) { e.SuppressKeyPress = true; names.Focus(); }
+        };
+        var searchBox = new TableLayoutPanel { Dock = DockStyle.Fill, Margin = Padding.Empty,
+            RowCount = 1, ColumnCount = 2 };
+        searchBox.ColumnStyles.Add(new(SizeType.Absolute, 48));
+        searchBox.ColumnStyles.Add(new(SizeType.Percent, 100));
+        searchBox.RowStyles.Add(new(SizeType.Percent, 100));
+        searchBox.Controls.AddRange([new Label { Text = "Find", TextAlign = ContentAlignment.MiddleLeft,
+            Dock = DockStyle.Fill, ForeColor = Color.Silver }, FindSprite]);
+        sources.Controls.AddRange([searchBox, names]);
+        root.Controls.Add(sources, 0, 1);
         root.Controls.Add(view, 1, 1);
         var edit = Row(); root.Controls.Add(edit, 0, 2);
         edit.Controls.AddRange([Btn("Save PNG", One), Btn("Remove", Remove)]);
@@ -252,6 +293,32 @@ internal sealed class Editor : Form
         TextRenderer.DrawText(g, s.Name, Font, rect, active ? Lime : Color.White, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
 
+    private void Filter(string? selected)
+    {
+        string query = FindSprite.Text.Trim();
+        var matches = items.Where(s => System.Globalization.CultureInfo.InvariantCulture.CompareInfo
+            .IndexOf(s.Name, query, System.Globalization.CompareOptions.IgnoreCase |
+                System.Globalization.CompareOptions.IgnoreNonSpace) >= 0).ToArray();
+        names.BeginUpdate();
+        names.Items.Clear();
+        names.Items.AddRange(matches);
+        if (matches.Length > 0) names.SelectedIndex = Math.Max(0, Array.FindIndex(matches, s => s.Name == selected));
+        names.EndUpdate();
+        Selection();
+    }
+
+    private void OpenClips()
+    {
+        using var desk = new ClipDesk(atlas: CaptureAtlas);
+        desk.ShowDialog(this);
+    }
+
+    internal Selection? CaptureAtlas()
+    {
+        if (view.Image == null || view.LayoutData == null) return null;
+        return AtlasForge.Selection.Whole(new Sprite("atlas", (Bitmap)view.Image.Clone()), view.LayoutData);
+    }
+
     private void Selection()
     {
         view.Selected = Current?.Name;
@@ -297,11 +364,9 @@ internal sealed class Editor : Form
         view.Image = image;
         view.LayoutData = layout;
         engineExport.Enabled = layout != null;
-        names.BeginUpdate();
-        names.Items.Clear();
-        names.Items.AddRange(items.ToArray());
-        if (next.Count > 0) names.SelectedIndex = Math.Max(0, items.FindIndex(s => s.Name == selected));
-        names.EndUpdate();
+        FindSprite.Clear();
+        FindSprite.Enabled = items.Count > 0;
+        Filter(selected);
         foreach (var s in old) if (!items.Contains(s)) s.Dispose();
         info.Text = layout == null ? "No sprites" : $"{next.Count}  /  {layout.W} × {layout.H} px";
         Selection();

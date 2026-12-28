@@ -99,7 +99,7 @@ internal sealed class MotionDialog : Form
     internal readonly NumericUpDown Columns = Number("Columns", 128, 8), Rows = Number("Rows", 128, 1),
         Fps = Number("Frames per second", 30, 10);
     internal readonly CheckBox Ping = new() { Text = "Ping-pong", AutoSize = true, Dock = DockStyle.Fill };
-    internal readonly Button Export, Play;
+    internal readonly Button Export, Play, ToClips;
     private readonly Label info = Caption("", true), count = Caption(""),
         note = Caption("Extract the ZIP into a new Godot folder. Set Sprite Frames to motion.tres on an AnimatedSprite2D.");
     private readonly TrackBar scrub = new() { Dock = DockStyle.Fill, Minimum = 0, TickStyle = TickStyle.None, AccessibleName = "Loop position" };
@@ -194,8 +194,17 @@ internal sealed class MotionDialog : Form
         panel.Controls.Add(transport, 0, 3);
         panel.Controls.Add(frames, 0, 4);
         frames.Jump = MoveTo;
-        var bottom = LayoutRow(-100, 180);
+        var bottom = LayoutRow(-100, 110, 180);
         bottom.Controls.Add(note);
+        ToClips = ActionButton("Edit clips…", () =>
+        {
+            Stop();
+            using var desk = new ClipDesk();
+            desk.EditSource(CaptureClip());
+            desk.ShowDialog(this);
+        });
+        ToClips.ForeColor = ClipCanvas.Aqua;
+        bottom.Controls.Add(ToClips);
         Export = ActionButton("Godot SpriteFrames", Save, true);
         bottom.Controls.Add(Export);
         panel.Controls.Add(bottom, 0, 5);
@@ -265,7 +274,7 @@ internal sealed class MotionDialog : Form
             info.Text = $"{source.Name}.png    {source.W} × {source.H}";
             count.Text = "—";
         }
-        Play.Parent!.Enabled = Export.Enabled = grid != null;
+        Play.Parent!.Enabled = Export.Enabled = ToClips.Enabled = grid != null;
         scrub.Maximum = Math.Max(0, order.Length - 1);
         foreach (var pane in new[] { preview, frames })
         {
@@ -322,6 +331,15 @@ internal sealed class MotionDialog : Form
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         SaveTo(dialog.FileName);
         note.Text = "Extract the ZIP as one folder in your Godot project. Assign motion.tres to AnimatedSprite2D.";
+    }
+    internal Selection CaptureClip()
+    {
+        if (grid == null) throw new InvalidDataException("Choose a valid grid.");
+        var copy = new Sprite(source.Name, (Bitmap)source.Image.Clone());
+        int count = grid.Frames.Count;
+        var mode = Ping.Checked && count > 2 ? "pingpong" : "loop";
+        var value = new Exchange.Cut("default", 1, count, (int)Fps.Value, mode, Enumerable.Repeat(1, count).ToArray());
+        return new(copy, grid, [value], Index: Step);
     }
     internal void SaveTo(string path)
     {

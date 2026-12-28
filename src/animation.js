@@ -24,7 +24,7 @@ const messages = {
   ),
 };
 
-export function motionEditor({ examples, pixels, encode, fit, fail }) {
+export function motionEditor({ examples, pixels, encode, fit, fail, toClips }) {
   const root = $('#animation'),
     reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const app = $('#app');
@@ -57,7 +57,7 @@ export function motionEditor({ examples, pixels, encode, fit, fail }) {
  <div id="film-strip" role="group" aria-label="${t('Poradie snímok', 'Frame sequence')}"></div>
  </div>
  <footer class="row"><p>${t('Rozbaľ balík v novom priečinku projektu Godot 4. Na uzle AnimatedSprite2D nastav ako Sprite Frames súbor', 'Extract the ZIP into a new folder in your Godot 4 project. On an AnimatedSprite2D, set Sprite Frames to')} <strong>motion.tres</strong>.</p>
- <button id="source-png">${t('Zdrojový PNG', 'Source PNG')} ↓</button><button id="motion-export" class="primary">Godot 4 · SpriteFrames ↓</button></footer>`;
+ <button id="motion-to-clips">${t('Do klipov', 'Edit clips')} →</button><button id="source-png">${t('Zdrojový PNG', 'Source PNG')} ↓</button><button id="motion-export" class="primary">Godot 4 · SpriteFrames ↓</button></footer>`;
   let source = examples(moth)[0],
     sheet = null,
     clip = null,
@@ -184,6 +184,7 @@ export function motionEditor({ examples, pixels, encode, fit, fail }) {
         $(id).textContent = '—';
     }
     preview.hidden = !sheet;
+    $('#motion-to-clips').disabled = !sheet || loading;
     output.disabled = !sheet || exporting || loading;
     for (const ctl of [playButton, scrub, $('#prev'), $('#next')]) ctl.disabled = !sheet;
     timeline();
@@ -205,13 +206,19 @@ export function motionEditor({ examples, pixels, encode, fit, fail }) {
     if (!files.length || loading) return;
     if (files.length !== 1)
       return toast(t('Vyber jeden pás alebo mriežku PNG.', 'Choose one PNG strip or grid.'));
-    output.disabled = loading = $('#strip').disabled = $('#moth').disabled = true;
+    $('#motion-to-clips').disabled =
+      output.disabled =
+      loading =
+      $('#strip').disabled =
+      $('#moth').disabled =
+        true;
     try {
       replace(await pixels(files[0]));
     } catch (e) {
       fail(e);
     } finally {
       loading = $('#strip').disabled = $('#moth').disabled = false;
+      $('#motion-to-clips').disabled = !sheet;
       output.disabled = exporting || !sheet;
     }
   }
@@ -234,6 +241,28 @@ export function motionEditor({ examples, pixels, encode, fit, fail }) {
       (seq.length / clip.fps).toFixed(2) +
       ' s';
     timeline();
+  };
+  $('#motion-to-clips').onclick = () => {
+    if (!sheet || loading) return;
+    playing = false;
+    timeline();
+    const length = sheet.frames.length;
+    toClips(
+      source,
+      sheet,
+      [
+        {
+          name: 'default',
+          first: 1,
+          last: length,
+          fps: clip.fps,
+          mode: clip.pingPong && length > 2 ? 'pingpong' : 'loop',
+          holds: Array(length).fill(1),
+        },
+      ],
+      0,
+      pos,
+    );
   };
   $('#source-png').onclick = async () => {
     try {
@@ -314,5 +343,6 @@ export function motionEditor({ examples, pixels, encode, fit, fail }) {
       return !root.hidden;
     },
     load,
+    select,
   };
 }
